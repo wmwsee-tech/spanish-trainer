@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西班牙語聽說 & 動詞變位特訓室</title>
+  <style>
+    :root {
+      --bg: #f5f3ef;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --primary-soft: #fef3c7;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #e5e7eb;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 720px; }
+    header { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    header h1 { margin: 0; font-size: 1.2rem; color: var(--text); }
+    header .sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .stats { display: flex; gap: 8px; font-size: 0.82rem; flex-wrap: wrap; }
+    .pill { background: var(--primary-soft); color: var(--primary-dark); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .pill.err { background: var(--danger-soft); color: var(--danger); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 6px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; transition: 0.15s; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 12px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    select, button, input[type="text"], input[type="search"] { border-radius: 10px; border: 1px solid var(--border); padding: 8px 12px; font-size: 0.9rem; background: #fff; color: var(--text); }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-dark); }
+    button.soft { background: var(--primary-soft); color: var(--primary-dark); border-color: #fde68a; }
+    button.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .badge { font-size: 0.76rem; padding: 3px 9px; border-radius: 8px; background: #f3f4f6; color: #374151; font-weight: 600; }
+    .badge.tense { background: #e0e7ff; color: #3730a3; }
+    .badge.verb { background: #fef3c7; color: #92400e; }
+    .badge.cat { background: #d1fae5; color: #065f46; }
+    .prompt-en { font-size: 1.05rem; font-weight: 600; margin: 10px 0 6px; line-height: 1.45; }
+    .sentence-box { background: #fafaf9; border: 2px dashed #d6d3d1; border-radius: 12px; padding: 16px; font-size: 1.35rem; font-weight: 700; text-align: center; margin: 10px 0 14px; line-height: 1.5; color: #111827; }
+    .audio-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 480px) { .options { grid-template-columns: 1fr; } }
+    .opt-btn { padding: 12px; font-size: 0.98rem; border: 2px solid var(--border); background: #fff; border-radius: 12px; text-align: center; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #fffbeb; }
+    .opt-btn.correct { background: var(--success-soft); border-color: var(--success); color: #065f46; }
+    .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: #991b1b; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .input-row input { flex: 1; padding: 11px 12px; font-size: 1rem; border: 2px solid var(--border); border-radius: 12px; }
+    .input-row input:focus { outline: none; border-color: var(--primary); }
+    .accent-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .accent-bar button { padding: 5px 10px; font-size: 0.9rem; background: #f3f4f6; }
+    .explain-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px; margin-top: 12px; line-height: 1.55; font-size: 0.92rem; }
+    .explain-box h4 { margin: 0 0 6px; color: #92400e; font-size: 0.96rem; }
+    .ext-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .ext-links a { text-decoration: none; font-size: 0.78rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 4px 9px; border-radius: 7px; border: 1px solid #bfdbfe; }
+    .result-msg { padding: 10px 12px; border-radius: 10px; font-weight: 600; margin-top: 8px; font-size: 0.95rem; }
+    .result-msg.ok { background: var(--success-soft); color: #065f46; }
+    .result-msg.bad { background: var(--danger-soft); color: #991b1b; }
+    .speak-status { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 6px; min-height: 18px; }
+    .list-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafaf9; }
+    .list-item .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .word-es { font-size: 1.08rem; font-weight: 700; color: #111827; }
+    .word-en { font-size: 0.94rem; color: #374151; margin: 2px 0; }
+    .word-remark { font-size: 0.84rem; color: #92400e; background: #fef3c7; padding: 4px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; }
+    .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .search-bar input { flex: 1; min-width: 180px; }
+    .empty { text-align: center; color: var(--muted); padding: 28px 10px; }
+    .hidden { display: none; }
+    .status-banner { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: 12px; }
+    .status-banner.err { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .next-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>西班牙語聽說 & 動詞特訓室</h1>
+      <div class="sub">GitHub Pages 免費版 · 支援搜尋字典、變位測驗、慢速朗讀、跟讀檢測與錯題本</div>
+    </div>
+    <div class="stats">
+      <span class="pill" id="statTotal">詞庫: 讀取中...</span>
+      <span class="pill" id="statScore">答對: 0</span>
+      <span class="pill err" id="statWrong">錯題: 0</span>
+    </div>
+  </header>
+
+  <div id="loadBanner" class="status-banner">正在讀取 spanish_vocab.json 單字庫...</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('quiz', this)">🎯 測驗 & 聽力</button>
+    <button class="tab" onclick="switchTab('dict', this)">📚 字典 & 變位</button>
+    <button class="tab" onclick="switchTab('mistakes', this)">🔥 錯題本 (<span id="mCount">0</span>)</button>
+  </div>
+
+  <!-- QUIZ TAB -->
+  <div id="tab-quiz">
+    <div class="card">
+      <div class="controls">
+        <select id="typeFilter" onchange="buildPool()">
+          <option value="all">全部題型（單字 + 動詞）</option>
+          <option value="verb">專攻動詞 & 變位</option>
+          <option value="phrase">實用片語 & 句型</option>
+          <option value="n">名詞 (n)</option>
+          <option value="adj">形容詞 (adj)</option>
+        </select>
+        <select id="modeSelect" onchange="renderQuestion()">
+          <option value="choice">選擇題模式</option>
+          <option value="type">拼字填空（防錯字）</option>
+          <option value="listen">純聽力磨耳模式</option>
+        </select>
+        <select id="accentSelect">
+          <option value="es-ES">口音: 西班牙 (es-ES)</option>
+          <option value="es-MX">口音: 拉美 (es-MX)</option>
+        </select>
+      </div>
+
+      <div class="badge-row" id="qBadges"></div>
+      <div class="prompt-en" id="qPrompt"></div>
+      <div class="sentence-box" id="qSpanish"></div>
+
+      <div class="audio-bar">
+        <button class="soft" onclick="speakText(currentQ?.spanish, 1.0)">🔊 正常朗讀</button>
+        <button class="soft" onclick="speakText(currentQ?.spanish, 0.72)">🐢 慢速朗讀</button>
+        <button class="soft" id="micBtn" onclick="startSpeechCheck()">🎤 跟讀檢測</button>
+      </div>
+      <div class="speak-status" id="speakStatus"></div>
+
+      <!-- Multiple Choice -->
+      <div id="choiceArea" class="options"></div>
+
+      <!-- Typing Area -->
+      <div id="typeArea" class="hidden">
+        <div class="accent-bar">
+          <span style="font-size:0.8rem;color:var(--muted);">快捷重音：</span>
+          <button type="button" onclick="insertChar('á')">á</button>
+          <button type="button" onclick="insertChar('é')">é</button>
+          <button type="button" onclick="insertChar('í')">í</button>
+          <button type="button" onclick="insertChar('ó')">ó</button>
+          <button type="button" onclick="insertChar('ú')">ú</button>
+          <button type="button" onclick="insertChar('ñ')">ñ</button>
+          <button type="button" onclick="insertChar('ü')">ü</button>
+        </div>
+        <div class="input-row">
+          <input type="text" id="typeInput" placeholder="請輸入西班牙文單字..." autocomplete="off" onkeydown="if(event.key==='Enter') checkTyped()" />
+          <button class="primary" onclick="checkTyped()">送出</button>
+        </div>
+      </div>
+
+      <div id="resultMsg"></div>
+      <div id="explainBox" class="explain-box hidden"></div>
+
+      <div class="next-row">
+        <button class="primary" onclick="nextQuestion()">下一題 ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DICTIONARY TAB -->
+  <div id="tab-dict" class="hidden">
+    <div class="card">
+      <div class="search-bar">
+        <input type="search" id="dictSearch" placeholder="搜尋西文、英文、或備註..." oninput="renderDict()" />
+        <select id="dictCat" onchange="renderDict()">
+          <option value="all">全部分類</option>
+        </select>
+        <select id="dictType" onchange="renderDict()">
+          <option value="all">全部詞性</option>
+          <option value="verb">動詞 (verb)</option>
+          <option value="n">名詞 (n)</option>
+          <option value="adj">形容詞 (adj)</option>
+          <option value="phrase">片語 (phrase)</option>
+          <option value="adv">副詞 (adv)</option>
+        </select>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;" id="dictCount"></div>
+      <div id="dictList"></div>
+    </div>
+  </div>
+
+  <!-- MISTAKES TAB -->
+  <div id="tab-mistakes" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <strong>需要加強的錯題</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="soft" onclick="practiceMistakes()">開始重練錯題</button>
+          <button class="danger" onclick="clearMistakes()">清空錯題</button>
+        </div>
+      </div>
+      <div id="mistakeList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let vocab = [];
+  let pool = [];
+  let currentQ = null;
+  let answered = false;
+  let score = 0;
+  let mistakes = JSON.parse(localStorage.getItem('es_mistakes_v2') || '[]');
+  let practicingMistakesOnly = false;
+
+  // Initialize and safely load spanish_vocab.json (handles NaN from Python/pandas export)
+  async function loadVocab() {
+    const banner = document.getElementById('loadBanner');
+    try {
+      const res = await fetch('./spanish_vocab.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rawText = await res.text();
+      // Auto-sanitize invalid JSON token NaN -> null
+      const safeText = rawText.replace(/:\s*NaN\b/g, ': null');
+      const data = JSON.parse(safeText);
+      vocab = data.filter(item => item && item.spanish && item.english).map((item, idx) => ({
+        id: idx,
+        category: (item.category || 'General').trim(),
+        sub_cat: (item.sub_cat || '').trim(),
+        word_type: (item.word_type || '').trim(),
+        gender: (item.gender || '').trim(),
+        spanish: String(item.spanish).trim(),
+        english: String(item.english).trim(),
+        remark: (item.remark || '').trim()
+      }));
+
+      banner.classList.add('hidden');
+      document.getElementById('statTotal').textContent = `詞庫: ${vocab.length} 筆`;
+      populateCategories();
+      updateStats();
+      buildPool();
+      renderDict();
+      renderMistakes();
+    } catch (err) {
+      banner.className = 'status-banner err';
+      banner.innerHTML = `讀取 <strong>spanish_vocab.json</strong> 失敗（${err.message}）。請確認兩個檔案位於同一個 GitHub Pages 資料夾中。`;
+    }
+  }
+
+  function populateCategories() {
+    const sel = document.getElementById('dictCat');
+    const cats = [...new Set(vocab.map(v => v.category).filter(Boolean))].sort();
+    cats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    ['quiz', 'dict', 'mistakes'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    if (name === 'mistakes') renderMistakes();
+    if (name === 'dict') renderDict();
+  }
+
+  function updateStats() {
+    document.getElementById('statScore').textContent = `答對: ${score}`;
+    document.getElementById('statWrong').textContent = `錯題: ${mistakes.length}`;
+    document.getElementById('mCount').textContent = mistakes.length;
+    localStorage.setItem('es_mistakes_v2', JSON.stringify(mistakes));
+  }
+
+  function buildPool() {
+    practicingMistakesOnly = false;
+    const type = document.getElementById('typeFilter').value;
+    pool = vocab.filter(item => {
+      if (type === 'all') return true;
+      return item.word_type.toLowerCase().includes(type);
+    });
+    if (pool.length === 0) pool = [...vocab];
+    nextQuestion();
+  }
+
+  function practiceMistakes() {
+    if (mistakes.length === 0) return alert('目前沒有錯題！');
+    practicingMistakesOnly = true;
+    pool = [...mistakes];
+    const quizTabBtn = document.querySelectorAll('.tab')[0];
+    switchTab('quiz', quizTabBtn);
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (pool.length === 0) return;
+    currentQ = pool[Math.floor(Math.random() * pool.length)];
+    answered = false;
+    document.getElementById('speakStatus').textContent = '';
+    document.getElementById('resultMsg').innerHTML = '';
+    document.getElementById('explainBox').classList.add('hidden');
+    document.getElementById('typeInput').value = '';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    if (!currentQ) return;
+    const mode = document.getElementById('modeSelect').value;
+
+    // Badges
+    const badges = [];
+    if (currentQ.category) badges.push(`<span class="badge cat">${escapeHtml(currentQ.category)}</span>`);
+    if (currentQ.word_type) badges.push(`<span class="badge ${currentQ.word_type.includes('verb') ? 'verb' : 'tense'}">${escapeHtml(currentQ.word_type)}</span>`);
+    if (currentQ.gender) badges.push(`<span class="badge">${escapeHtml(currentQ.gender)}</span>`);
+    if (practicingMistakesOnly) badges.push(`<span class="badge" style="background:#fee2e2;color:#991b1b;">🔥 錯題重練中</span>`);
+    document.getElementById('qBadges').innerHTML = badges.join('');
+
+    const promptEl = document.getElementById('qPrompt');
+    const esEl = document.getElementById('qSpanish');
+    const choiceArea = document.getElementById('choiceArea');
+    const typeArea = document.getElementById('typeArea');
+
+    if (mode === 'choice') {
+      promptEl.textContent = '請選出這個西班牙文單字正確的英文意思：';
+      esEl.textContent = currentQ.spanish;
+      choiceArea.classList.remove('hidden');
+      typeArea.classList.add('hidden');
+      renderChoices();
+    } else if (mode === 'listen') {
+      promptEl.textContent = '🎧 純聽力模式：點擊上方朗讀按鈕，選出你聽到的意思：';
+      esEl.textContent = '（隱藏文字 — 先用耳朵聽！）';
+      choiceArea.classList.remove('hidden');
+      typeArea.classList.add('hidden');
+      renderChoices();
+      speakText(currentQ.spanish, 0.9);
+    } else {
+      promptEl.textContent = `請拼寫出「${currentQ.english}」的西班牙文：`;
+      esEl.textContent = currentQ.english;
+      choiceArea.classList.add('hidden');
+      typeArea.classList.remove('hidden');
+      setTimeout(() => document.getElementById('typeInput').focus(), 100);
+    }
+  }
+
+  function renderChoices() {
+    const area = document.getElementById('choiceArea');
+    area.innerHTML = '';
+    const distractors = [];
+    let guard = 0;
+    while (distractors.length < 3 && guard < 200) {
+      guard++;
+      const pick = vocab[Math.floor(Math.random() * vocab.length)];
+      if (pick.spanish !== currentQ.spanish && !distractors.some(d => d.english === pick.english)) {
+        distractors.push(pick);
+      }
+    }
+    const opts = [currentQ, ...distractors].sort(() => Math.random() - 0.5);
+    opts.forEach(o => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = o.english;
+      btn.onclick = () => checkChoice(btn, o.english === currentQ.english);
+      area.appendChild(btn);
+    });
+  }
+
+  function checkChoice(btn, isCorrect) {
+    if (answered) return;
+    answered = true;
+    document.querySelectorAll('.opt-btn').forEach(b => {
+      b.disabled = true;
+      if (b.textContent === currentQ.english) b.classList.add('correct');
+    });
+    if (isCorrect) {
+      score++;
+      removeMistake(currentQ.spanish);
+      document.getElementById('resultMsg').innerHTML = `<div class="result-msg ok">✅ 答對了！</div>`;
+    } else {
+      btn.classList.add('wrong');
+      addMistake(currentQ);
+      document.getElementById('resultMsg').innerHTML = `<div class="result-msg bad">❌ 答錯了，正確答案是：${escapeHtml(currentQ.english)}</div>`;
+    }
+    document.getElementById('qSpanish').textContent = currentQ.spanish;
+    showExplanation(currentQ);
+    updateStats();
+  }
+
+  function normalize(str) {
+    return (str || '').trim().toLowerCase().replace(/[¿?¡!".,]/g, '');
+  }
+
+  function checkTyped() {
+    if (answered) return;
+    const val = document.getElementById('typeInput').value;
+    if (!val.trim()) return;
+    answered = true;
+    const isCorrect = normalize(val) === normalize(currentQ.spanish);
+    if (isCorrect) {
+      score++;
+      removeMistake(currentQ.spanish);
+      document.getElementById('resultMsg').innerHTML = `<div class="result-msg ok">✅ 拼寫正確！</div>`;
+    } else {
+      addMistake(currentQ);
+      document.getElementById('resultMsg').innerHTML = `<div class="result-msg bad">❌ 你輸入「${escapeHtml(val)}」，正確拼寫是：<strong>${escapeHtml(currentQ.spanish)}</strong></div>`;
+    }
+    document.getElementById('qSpanish').textContent = currentQ.spanish;
+    showExplanation(currentQ);
+    updateStats();
+  }
+
+  function insertChar(ch) {
+    const input = document.getElementById('typeInput');
+    const start = input.selectionStart || input.value.length;
+    const end = input.selectionEnd || input.value.length;
+    input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+    input.focus();
+    input.setSelectionRange(start + 1, start + 1);
+  }
+
+  function showExplanation(item) {
+    const box = document.getElementById('explainBox');
+    const remarkHtml = item.remark ? `<div><strong>備註 / 變位：</strong>${escapeHtml(item.remark)}</div>` : '';
+    box.innerHTML = `
+      <h4>💡 單字詳解與權威連結</h4>
+      <div><strong>${escapeHtml(item.spanish)}</strong> — ${escapeHtml(item.english)}</div>
+      ${remarkHtml}
+      ${buildExtLinks(item.spanish)}
+    `;
+    box.classList.remove('hidden');
+  }
+
+  function buildExtLinks(word) {
+    const clean = encodeURIComponent(word.replace(/[¿?¡!"]/g, '').trim());
+    return `
+      <div class="ext-links">
+        <a href="https://www.spanishdict.com/translate/${clean}" target="_blank" rel="noopener">📖 SpanishDict</a>
+        <a href="https://dle.rae.es/${clean}" target="_blank" rel="noopener">🏛️ RAE 辭典</a>
+        <a href="https://forvo.com/word/${clean}/#es" target="_blank" rel="noopener">🗣️ Forvo 真人發音</a>
+      </div>
+    `;
+  }
+
+  function addMistake(item) {
+    if (!mistakes.some(m => m.spanish === item.spanish)) {
+      mistakes.unshift(item);
+    }
+  }
+
+  function removeMistake(spanish) {
+    mistakes = mistakes.filter(m => m.spanish !== spanish);
+  }
+
+  function clearMistakes() {
+    if (!confirm('確定要清空所有錯題紀錄嗎？')) return;
+    mistakes = [];
+    updateStats();
+    renderMistakes();
+  }
+
+  function renderMistakes() {
+    const el = document.getElementById('mistakeList');
+    if (mistakes.length === 0) {
+      el.innerHTML = '<div class="empty">太棒了！目前沒有錯題紀錄。</div>';
+      return;
+    }
+    el.innerHTML = mistakes.map(m => `
+      <div class="list-item">
+        <div class="top">
+          <span class="word-es">${escapeHtml(m.spanish)}</span>
+          <button class="soft" onclick="speakText('${escapeAttr(m.spanish)}', 0.9)">🔊 朗讀</button>
+        </div>
+        <div class="word-en">${escapeHtml(m.english)}</div>
+        ${m.remark ? `<div class="word-remark">${escapeHtml(m.remark)}</div>` : ''}
+        ${buildExtLinks(m.spanish)}
+      </div>
+    `).join('');
+  }
+
+  function renderDict() {
+    const q = (document.getElementById('dictSearch').value || '').trim().toLowerCase();
+    const cat = document.getElementById('dictCat').value;
+    const type = document.getElementById('dictType').value;
+    const filtered = vocab.filter(item => {
+      if (cat !== 'all' && item.category !== cat) return false;
+      if (type !== 'all' && !item.word_type.toLowerCase().includes(type)) return false;
+      if (!q) return true;
+      return item.spanish.toLowerCase().includes(q) ||
+             item.english.toLowerCase().includes(q) ||
+             item.remark.toLowerCase().includes(q);
+    });
+
+    document.getElementById('dictCount').textContent = `找到 ${filtered.length} 筆資料（最多顯示前 80 筆以保持流暢）`;
+    const list = document.getElementById('dictList');
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty">找不到符合的單字</div>';
+      return;
+    }
+    list.innerHTML = filtered.slice(0, 80).map(item => `
+      <div class="list-item">
+        <div class="top">
+          <div>
+            <span class="word-es">${escapeHtml(item.spanish)}</span>
+            ${item.gender ? `<span class="badge">${escapeHtml(item.gender)}</span>` : ''}
+            ${item.word_type ? `<span class="badge tense">${escapeHtml(item.word_type)}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="soft" onclick="speakText('${escapeAttr(item.spanish)}', 1.0)">🔊</button>
+            <button class="soft" onclick="speakText('${escapeAttr(item.spanish)}', 0.7)">🐢</button>
+          </div>
+        </div>
+        <div class="word-en">${escapeHtml(item.english)}</div>
+        ${item.remark ? `<div class="word-remark">${escapeHtml(item.remark)}</div>` : ''}
+        ${buildExtLinks(item.spanish)}
+      </div>
+    `).join('');
+  }
+
+  function speakText(text, rate = 1.0) {
+    if (!text || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = document.getElementById('accentSelect').value;
+    utter.rate = rate;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function startSpeechCheck() {
+    const status = document.getElementById('speakStatus');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      status.textContent = '此瀏覽器不支援語音辨識（建議使用 Chrome 或 Android Brave）。';
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = document.getElementById('accentSelect').value;
+    rec.interimResults = false;
+    status.textContent = '🎙️ 請對著麥克風唸出：' + (currentQ?.spanish || '');
+    rec.onresult = (e) => {
+      const heard = e.results[0][0].transcript;
+      const ok = normalize(heard).includes(normalize(currentQ.spanish)) || normalize(currentQ.spanish).includes(normalize(heard));
+      status.innerHTML = ok
+        ? `✅ 聽到「<strong>${escapeHtml(heard)}</strong>」— 發音很棒！`
+        : `👂 聽到「<strong>${escapeHtml(heard)}</strong>」，可以再慢速聽一次試試看。`;
+    };
+    rec.onerror = (e) => {
+      status.textContent = '語音辨識發生錯誤：' + e.error;
+    };
+    rec.start();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function escapeAttr(s) {
+    return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  }
+
+  loadVocab();
+</script>
+</body>
+</html>
