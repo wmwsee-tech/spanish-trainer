@@ -97,7 +97,15 @@
   </header>
 
   <div id="loadBanner" class="status-banner">正在讀取 spanish_vocab.json 單字庫...</div>
-
+  
+<div style="margin: 15px 0; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+  <strong>➕ 新增單字：</strong>
+  <input id="newEs" type="text" placeholder="西班牙文 (例: hola)" style="padding: 6px; border: 1px solid #94a3b8; border-radius: 4px;">
+  <input id="newEn" type="text" placeholder="英文意思 (例: hello)" style="padding: 6px; border: 1px solid #94a3b8; border-radius: 4px;">
+  <input id="newCat" type="text" placeholder="分類 (預設 General)" style="padding: 6px; border: 1px solid #94a3b8; border-radius: 4px;">
+  <button onclick="addNewWord()" style="padding: 6px 14px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">存進雲端</button>
+  <span id="addMsg" style="font-size: 13px; color: #059669;"></span>
+</div>
   <div class="tabs">
     <button class="tab active" onclick="switchTab('quiz', this)">🎯 測驗 & 聽力</button>
     <button class="tab" onclick="switchTab('dict', this)">📚 字典 & 變位</button>
@@ -253,7 +261,37 @@ async function loadVocab() {
     banner.innerHTML = `讀取 Supabase 失敗（${err.message}）。`;
   }
  }
+// 把新單字寄到 Supabase 倉庫
+async function addNewWord() {
+  const es = document.getElementById('newEs').value.trim();
+  const en = document.getElementById('newEn').value.trim();
+  const cat = document.getElementById('newCat').value.trim() || 'General';
+  const msg = document.getElementById('addMsg');
 
+  if (!es || !en) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '請先填寫西班牙文和英文喔！';
+    return;
+  }
+
+  msg.style.color = '#2563eb';
+  msg.textContent = '寄送中...';
+
+  const { error } = await db
+    .from('vocabularies')
+    .insert([{ spanish: es, english: en, category: cat }]);
+
+  if (error) {
+    msg.style.color = '#dc2626';
+    msg.textContent = '失敗：' + error.message;
+  } else {
+    msg.style.color = '#059669';
+    msg.textContent = '成功新增！重新整理就會出現囉 🎉';
+    document.getElementById('newEs').value = '';
+    document.getElementById('newEn').value = '';
+    loadVocab(); // 自動重新抓取最新單字庫
+  }
+}
   function populateCategories() {
     const sel = document.getElementById('dictCat');
     const cats = [...new Set(vocab.map(v => v.category).filter(Boolean))].sort();
