@@ -80,6 +80,7 @@
     .status-banner.err { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .next-row { display: flex; justify-content: flex-end; margin-top: 12px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div class="app">
@@ -212,17 +213,24 @@
   let mistakes = JSON.parse(localStorage.getItem('es_mistakes_v2') || '[]');
   let practicingMistakesOnly = false;
 
-  // Initialize and safely load spanish_vocab.json (handles NaN from Python/pandas export)
-  async function loadVocab() {
-    const banner = document.getElementById('loadBanner');
-    try {
-      const res = await fetch('./spanish_vocab.json');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const rawText = await res.text();
-      // Auto-sanitize invalid JSON token NaN -> null
-      const safeText = rawText.replace(/:\s*NaN\b/g, ': null');
-      const data = JSON.parse(safeText);
-      vocab = data.filter(item => item && item.spanish && item.english).map((item, idx) => ({
+ // 初始化 Supabase
+const SUPABASE_URL = 'https://qqzesrvbculygkkjseya.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_PkK_RwZDP09em6XwSL1JmA_2ECbfhvE';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadVocab() {
+  const banner = document.getElementById('loadBanner');
+  try {
+    banner.textContent = '正在從 Supabase 雲端讀取單字庫...';
+    const { data, error } = await db
+      .from('vocabularies')
+      .select('*');
+
+    if (error) throw error;
+
+    vocab = data
+      .filter(item => item && item.spanish && item.english)
+      .map((item, idx) => ({
         id: idx,
         category: (item.category || 'General').trim(),
         sub_cat: (item.sub_cat || '').trim(),
@@ -233,18 +241,18 @@
         remark: (item.remark || '').trim()
       }));
 
-      banner.classList.add('hidden');
-      document.getElementById('statTotal').textContent = `詞庫: ${vocab.length} 筆`;
-      populateCategories();
-      updateStats();
-      buildPool();
-      renderDict();
-      renderMistakes();
-    } catch (err) {
-      banner.className = 'status-banner err';
-      banner.innerHTML = `讀取 <strong>spanish_vocab.json</strong> 失敗（${err.message}）。請確認兩個檔案位於同一個 GitHub Pages 資料夾中。`;
-    }
+    banner.classList.add('hidden');
+    document.getElementById('statTotal').textContent = `詞庫: ${vocab.length} 筆`;
+    populateCategories();
+    updateStats();
+    buildPool();
+    renderDict();
+    renderMistakes();
+ } catch (err) {
+    banner.className = 'status-banner err';
+    banner.innerHTML = `讀取 Supabase 失敗（${err.message}）。`;
   }
+ }
 
   function populateCategories() {
     const sel = document.getElementById('dictCat');
