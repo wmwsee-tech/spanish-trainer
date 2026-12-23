@@ -103,6 +103,7 @@
       color: var(--text); font-size: 1rem; display: flex;
       align-items: center; justify-content: center; cursor: pointer;
     }
+
     .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .stat-pill {
       background: var(--surface); border: 1px solid var(--border);
@@ -173,11 +174,11 @@
       border: 2px dashed var(--border);
       border-radius: 18px;
       padding: 20px 14px;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
       text-align: center;
       margin: 10px 0 14px;
-      line-height: 1.4;
+      line-height: 1.45;
       word-break: break-word;
     }
     .audio-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
@@ -187,8 +188,8 @@
     .options { display: grid; grid-template-columns: 1fr; gap: 9px; margin-bottom: 12px; }
     @media (min-width: 500px) { .options { grid-template-columns: 1fr 1fr; } }
     .opt-btn {
-      padding: 14px 12px; font-size: 0.98rem; border: 1.5px solid var(--border);
-      background: var(--surface); border-radius: 16px; text-align: center;
+      padding: 13px 12px; font-size: 0.96rem; border: 1.5px solid var(--border);
+      background: var(--surface); border-radius: 16px; text-align: center; line-height: 1.35;
     }
     .opt-btn.correct { background: var(--accent-green-soft); border-color: var(--accent-green); color: var(--accent-green); }
     .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
@@ -253,6 +254,22 @@
       padding: 6px 9px; border-radius: 10px; font-size: 0.85rem;
       background: var(--surface); border: 1px solid var(--border);
     }
+
+    /* 情境對話卡片 */
+    .dialog-bubble {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      line-height: 1.45;
+    }
+    .dialog-bubble.other { background: var(--surface-soft); }
+    .dialog-bubble.you { background: var(--primary-soft); border-color: transparent; }
+    .dialog-role { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .dialog-es { font-size: 1.05rem; font-weight: 700; }
+    .dialog-en { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
+    .dialog-tip { font-size: 0.8rem; color: var(--accent-green); margin-top: 5px; font-weight: 600; }
+
     .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .search-bar input { flex: 1; min-width: 180px; }
     .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -271,23 +288,23 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: center;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
       z-index: 100;
     }
     .bottom-nav-inner {
       width: 100%; max-width: 680px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
     }
     .tab-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 7px 4px;
+      padding: 7px 2px;
       border-radius: 14px;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      font-size: 0.7rem; font-weight: 600; cursor: pointer;
     }
-    .tab-btn .ico { font-size: 1.25rem; line-height: 1.1; }
+    .tab-btn .ico { font-size: 1.2rem; line-height: 1.1; }
     .tab-btn.active { background: var(--primary-soft); color: var(--text); }
     :root[data-theme="dark"] .tab-btn.active { color: var(--primary); }
   </style>
@@ -299,7 +316,7 @@
       <img src="logo.webp" alt="Hola Perrito" />
       <div>
         <h1>¡Hola, Perrito! 西班牙語特訓室</h1>
-        <div class="sub">聽力測驗 · 字典變位 · 個人筆記本</div>
+        <div class="sub">聽力測驗 · 時態情境 · 字典筆記</div>
       </div>
     </div>
     <div class="header-actions">
@@ -316,6 +333,7 @@
 
   <div id="loadBanner" class="status-banner">正在讀取 spanish_vocab.json 單字庫...</div>
 
+  <!-- 1. QUIZ TAB -->
   <div id="tab-quiz">
     <div class="card">
       <div class="controls">
@@ -378,6 +396,52 @@
     </div>
   </div>
 
+  <!-- 2. SCENARIO & TENSE TAB -->
+  <div id="tab-scenario" class="hidden">
+    <div class="card">
+      <div class="chip-row" id="scModeChips">
+        <button class="chip active" onclick="setPracticeSubMode('scenarios', this)">🎭 情境對話 (6)</button>
+        <button class="chip" onclick="setPracticeSubMode('tenses', this)">⏱️ 動詞時態特訓</button>
+      </div>
+
+      <!-- Scenarios Sub-panel -->
+      <div id="panel-scenarios">
+        <div class="chip-row" id="scenarioChips"></div>
+        <div id="scenarioTitle" style="font-weight:800;font-size:1.05rem;margin-bottom:4px;"></div>
+        <div id="scenarioDesc" style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;"></div>
+        <div id="scenarioList"></div>
+      </div>
+
+      <!-- Tenses Sub-panel -->
+      <div id="panel-tenses" class="hidden">
+        <div class="chip-row" id="tenseChips">
+          <button class="chip active" onclick="setTenseFilter('all', this)">全部時態</button>
+          <button class="chip" onclick="setTenseFilter('Presente', this)">現在式</button>
+          <button class="chip" onclick="setTenseFilter('Indefinido', this)">簡單過去</button>
+          <button class="chip" onclick="setTenseFilter('Imperfecto', this)">過去未完成</button>
+          <button class="chip" onclick="setTenseFilter('Futuro', this)">未來式</button>
+          <button class="chip" onclick="setTenseFilter('Condicional', this)">條件式</button>
+          <button class="chip" onclick="setTenseFilter('Subjuntivo', this)">虛擬式</button>
+        </div>
+        <div class="badge-row" id="tenseBadges"></div>
+        <div class="prompt-en" id="tensePrompt"></div>
+        <div class="sentence-box selectable" id="tenseSentence"></div>
+        <div class="audio-bar">
+          <button class="soft" onclick="speakTense(1.0)">🔊 正常朗讀</button>
+          <button class="soft" onclick="speakTense(0.72)">🐢 慢速朗讀</button>
+        </div>
+        <div id="tenseChoices" class="options"></div>
+        <div id="tenseResult"></div>
+        <div id="tenseHint" class="explain-box hidden"></div>
+        <div class="next-row">
+          <span style="font-size:0.8rem;color:var(--muted);" id="tenseCounter"></span>
+          <button class="primary" onclick="nextTenseQuestion()">下一題 ➜</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DICTIONARY TAB -->
   <div id="tab-dict" class="hidden">
     <div class="card">
       <div class="search-bar">
@@ -399,6 +463,7 @@
     </div>
   </div>
 
+  <!-- 4. NOTES TAB -->
   <div id="tab-notes" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
@@ -412,6 +477,7 @@
     </div>
   </div>
 
+  <!-- 5. MISTAKES TAB -->
   <div id="tab-mistakes" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
@@ -430,6 +496,9 @@
   <div class="bottom-nav-inner">
     <button class="tab-btn active" data-tab="quiz" onclick="switchTab('quiz')">
       <span class="ico">🎯</span><span>測驗</span>
+    </button>
+    <button class="tab-btn" data-tab="scenario" onclick="switchTab('scenario')">
+      <span class="ico">🎭</span><span>情境</span>
     </button>
     <button class="tab-btn" data-tab="dict" onclick="switchTab('dict')">
       <span class="ico">📚</span><span>字典</span>
@@ -456,6 +525,115 @@
   let mistakes = JSON.parse(localStorage.getItem('es_mistakes_v2') || '[]');
   let notes = JSON.parse(localStorage.getItem('es_notes_v1') || '{}');
 
+  // ================= 6 大真實情境對話 =================
+  const SCENARIOS = [
+    {
+      id: 'restaurant',
+      label: '🍽️ 餐廳點餐',
+      title: 'Restaurante — Ordering Food & Drinks',
+      desc: '從入座、點前菜與主菜、選酒到結帳的實用對話。',
+      lines: [
+        { role: 'other', name: 'Camarero (侍應)', es: 'Buenas tardes, ¿tienen reserva? ¿Para cuántas personas?', en: 'Good afternoon, do you have a reservation? For how many people?', tip: '常見開場：reserva（訂位）' },
+        { role: 'you', name: 'Tú (你)', es: 'Hola, tenemos una reserva a nombre de William para dos personas.', en: 'Hi, we have a reservation under William for two people.', tip: 'a nombre de... ＝ 以⋯⋯的名字訂位' },
+        { role: 'other', name: 'Camarero (侍應)', es: 'Perfecto. ¿Qué les gustaría tomar para empezar?', en: 'Perfect. What would you like to drink to start?', tip: 'les gustaría 比 quieren 更禮貌' },
+        { role: 'you', name: 'Tú (你)', es: 'Una botella de agua con gas y dos copas de vino tinto, por favor.', en: 'A bottle of sparkling water and two glasses of red wine, please.', tip: 'agua con gas（氣泡水）/ sin gas（無氣水）' },
+        { role: 'you', name: 'Tú (你)', es: 'Para compartir, queremos jamón ibérico y de segundo, ¿qué me recomienda?', en: 'To share, we want Iberian ham, and for the main, what do you recommend?', tip: 'para compartir ＝ 一起分享' },
+        { role: 'other', name: 'Camarero (侍應)', es: 'El chuletón está espectacular hoy. ¿A qué punto lo prefiere?', en: 'The ribeye steak is amazing today. How would you like it cooked?', tip: '熟度：poco hecho（三分）、al punto（五分）、hecho（全熟）' },
+        { role: 'you', name: 'Tú (你)', es: 'Al punto, por favor. Y cuando pueda, la cuenta.', en: 'Medium, please. And whenever you can, the bill.', tip: 'la cuenta ＝ 帳單' }
+      ]
+    },
+    {
+      id: 'jewelry',
+      label: '💎 珠寶 B2B',
+      title: 'Joyería B2B — Trade Show & Wholesale Client',
+      desc: '面對批發商與買手：介紹 14K/18K 金、PT950 鉑金、天然/培育鑽石、MOQ 與報價。',
+      lines: [
+        { role: 'other', name: 'Cliente (買手)', es: 'Buenos días, estamos buscando un proveedor fiable de joyería fina.', en: 'Good morning, we are looking for a reliable fine jewelry supplier.', tip: 'proveedor fiable ＝ 可靠的供應商' },
+        { role: 'you', name: 'Tú (你)', es: 'Encantado. Fabricamos en oro de 14K y 18K, y también en platino PT950.', en: 'Nice to meet you. We manufacture in 14K and 18K gold, and also in PT950 platinum.', tip: 'fabricamos ＝ 我們生產/製造' },
+        { role: 'other', name: 'Cliente (買手)', es: '¿Trabajan con diamantes naturales y de laboratorio?', en: 'Do you work with natural and lab-grown diamonds?', tip: 'diamantes de laboratorio ＝ 實驗室培育鑽石' },
+        { role: 'you', name: 'Tú (你)', es: 'Sí, ofrecemos ambas opciones con certificados internacionales.', en: 'Yes, we offer both options with international certificates.', tip: 'ambas opciones ＝ 兩種選擇' },
+        { role: 'other', name: 'Cliente (買手)', es: '¿Cuál es el pedido mínimo y el plazo de entrega?', en: 'What is the minimum order quantity and the lead time?', tip: 'pedido mínimo (MOQ) / plazo de entrega (交期)' },
+        { role: 'you', name: 'Tú (你)', es: 'El pedido mínimo depende del diseño; normalmente entregamos en tres o cuatro semanas.', en: 'MOQ depends on the design; we normally deliver in three to four weeks.', tip: 'depende de ＝ 取決於⋯⋯' },
+        { role: 'you', name: 'Tú (你)', es: 'Si me da su correo, le enviaré el catálogo y un presupuesto actualizado hoy mismo.', en: 'If you give me your email, I will send you the catalog and an updated quote today.', tip: 'presupuesto ＝ 報價單 / hoy mismo ＝ 就在今天' }
+      ]
+    },
+    {
+      id: 'hotel',
+      label: '🏨 酒店入住',
+      title: 'Hotel — Check-in & Room Requests',
+      desc: '辦理入住、確認無煙房與早餐、反映冷氣問題與延遲退房。',
+      lines: [
+        { role: 'other', name: 'Recepción (櫃檯)', es: 'Bienvenido. ¿Me puede mostrar su pasaporte, por favor?', en: 'Welcome. Could you show me your passport, please?', tip: 'mostrar ＝ 出示' },
+        { role: 'you', name: 'Tú (你)', es: 'Claro, aquí tiene. Confirmamos que la habitación es para no fumadores, ¿verdad?', en: 'Of course, here you go. We confirm the room is non-smoking, right?', tip: 'para no fumadores ＝ 無煙房' },
+        { role: 'you', name: 'Tú (你)', es: '¿A qué hora sirven el desayuno y dónde está el aparcamiento?', en: 'What time is breakfast served and where is the parking?', tip: 'el aparcamiento (西班牙) / el estacionamiento (拉美)' },
+        { role: 'other', name: 'Recepción (櫃檯)', es: 'El desayuno es de siete a diez. El aparcamiento está en la planta menos uno.', en: 'Breakfast is from 7 to 10. Parking is on level B1.', tip: 'planta menos uno ＝ 地下一層 (B1)' },
+        { role: 'you', name: 'Tú (你)', es: 'Disculpe, el aire acondicionado no enfría bien. ¿Podría revisarlo alguien?', en: 'Excuse me, the air conditioning is not cooling well. Could someone check it?', tip: 'aire acondicionado ＝ 冷氣；podría ＝ 禮貌請求' },
+        { role: 'you', name: 'Tú (你)', es: '¿Sería posible hacer el check-out más tarde mañana?', en: 'Would it be possible to have a late check-out tomorrow?', tip: '¿Sería posible...? ＝ 萬用禮貌問句' }
+      ]
+    },
+    {
+      id: 'car',
+      label: '🚗 租車機場',
+      title: 'Aeropuerto & Alquiler de Coches',
+      desc: '機場取車、保險確認、檢查車身與還車流程。',
+      lines: [
+        { role: 'other', name: 'Agente (租車職員)', es: 'Buenos días, necesito su carné de conducir internacional y una tarjeta de crédito.', en: 'Good morning, I need your international driving permit and a credit card.', tip: 'carné de conducir internacional ＝ 國際駕照' },
+        { role: 'you', name: 'Tú (你)', es: 'Aquí los tiene. ¿El seguro a todo riesgo está incluido en este precio?', en: 'Here they are. Is full comprehensive insurance included in this price?', tip: 'seguro a todo riesgo ＝ 全險' },
+        { role: 'other', name: 'Agente (租車職員)', es: 'Sí, está incluido. El coche se entrega con el depósito lleno.', en: 'Yes, it is included. The car is handed over with a full tank.', tip: 'depósito lleno ＝ 滿油' },
+        { role: 'you', name: 'Tú (你)', es: 'Antes de salir, vamos a sacar fotos de este pequeño arañazo, por si acaso.', en: 'Before leaving, let us take photos of this small scratch, just in case.', tip: 'arañazo ＝ 刮痕；por si acaso ＝ 以防萬一' },
+        { role: 'you', name: 'Tú (你)', es: '¿Dónde debo devolver el coche el último día?', en: 'Where should I return the car on the last day?', tip: 'devolver ＝ 歸還' }
+      ]
+    },
+    {
+      id: 'wine',
+      label: '🍷 選酒購物',
+      title: 'Tienda de Vinos y Compras',
+      desc: '挑選紅酒風味、試飲與詢問退稅 (Tax-free)。',
+      lines: [
+        { role: 'other', name: 'Dependiente (店員)', es: '¿En qué puedo ayudarle hoy?', en: 'How can I help you today?', tip: '禮貌標準問法' },
+        { role: 'you', name: 'Tú (你)', es: 'Busco un vino tinto con cuerpo medio y taninos suaves.', en: 'I am looking for a red wine with medium body and smooth tannins.', tip: 'taninos suaves ＝ 柔順單寧' },
+        { role: 'you', name: 'Tú (你)', es: 'Que no tenga mucha acidez, para maridar con carne y comida cantonesa.', en: 'Not too high in acidity, to pair with meat and Cantonese food.', tip: 'maridar con ＝ 搭配（餐酒）' },
+        { role: 'other', name: 'Dependiente (店員)', es: 'Le recomiendo este Rioja reserva; es muy equilibrado.', en: 'I recommend this Rioja Reserva; it is very balanced.', tip: 'equilibrado ＝ 平衡感好' },
+        { role: 'you', name: 'Tú (你)', es: 'Me llevo dos botellas. ¿Ofrecen formulario de devolución de impuestos?', en: 'I will take two bottles. Do you offer a tax refund form?', tip: 'devolución de impuestos ＝ 退稅' }
+      ]
+    },
+    {
+      id: 'followup',
+      label: '📞 商務跟進',
+      title: 'Seguimiento Comercial (B2B Follow-up)',
+      desc: '確認訂單、付款條款、品管與安排下次會議。',
+      lines: [
+        { role: 'you', name: 'Tú (你)', es: 'Gracias por su tiempo. Para confirmar, necesitan quinientas piezas para mayo.', en: 'Thank you for your time. To confirm, you need 500 pieces by May.', tip: 'para confirmar ＝ 為了確認' },
+        { role: 'other', name: 'Cliente (買手)', es: 'Exacto. ¿Cuál es la forma de pago para este pedido?', en: 'Exactly. What is the payment method for this order?', tip: 'forma de pago ＝ 付款方式' },
+        { role: 'you', name: 'Tú (你)', es: 'Normalmente trabajamos con un treinta por ciento de depósito antes de producción.', en: 'We normally work with a 30% deposit before production.', tip: 'depósito ＝ 訂金' },
+        { role: 'other', name: 'Cliente (買手)', es: 'De acuerdo. Esperamos recibir las muestras la próxima semana.', en: 'Agreed. We hope to receive the samples next week.', tip: 'muestras ＝ 樣品' },
+        { role: 'you', name: 'Tú (你)', es: 'En cuanto estén listas, se las enviaremos por mensajería urgente.', en: 'As soon as they are ready, we will send them by express courier.', tip: 'en cuanto + 虛擬式 (estén) ＝ 一⋯⋯就⋯⋯' }
+      ]
+    }
+  ];
+
+  // ================= 動詞時態特訓題庫 =================
+  const TENSE_DRILLS = [
+    { verb: 'tener (to have)', tense: 'Indefinido', pronoun: 'yo', ans: 'tuve', sentence: 'Ayer ___ una reunión con un cliente de Madrid.', en: 'Yesterday I had a meeting with a client from Madrid.', hint: '簡單過去式不規則詞幹：tuv- + -e', opts: ['tuve', 'tengo', 'tenía', 'tendré'] },
+    { verb: 'poder (can)', tense: 'Condicional', pronoun: 'nosotros', ans: 'podríamos', sentence: '___ ofrecer un mejor precio por volumen mayorista.', en: 'We could offer a better price for wholesale volume.', hint: '條件式表示禮貌建議：podr- + -íamos', opts: ['podríamos', 'podemos', 'pudimos', 'podremos'] },
+    { verb: 'estar (to be)', tense: 'Subjuntivo', pronoun: 'las muestras (ellas)', ans: 'estén', sentence: 'En cuanto ___ listas, enviaremos las muestras.', en: 'As soon as they are ready, we will send the samples.', hint: 'en cuanto 後接未發生的動作，要用虛擬式', opts: ['estén', 'están', 'estaban', 'estuvieron'] },
+    { verb: 'ir (to go)', tense: 'Indefinido', pronoun: 'yo', ans: 'fui', sentence: 'El mes pasado ___ a la feria de Madrid.', en: 'Last month I went to the Madrid trade show.', hint: 'ir / ser 在簡單過去式相同：fui', opts: ['fui', 'iba', 'voy', 'iré'] },
+    { verb: 'querer (to want)', tense: 'Imperfecto', pronoun: 'yo', ans: 'quería', sentence: '___ confirmar si recibieron mi presupuesto.', en: 'I wanted to confirm if you received my quote.', hint: '過去未完成式用來讓商業請求更柔和', opts: ['quería', 'quise', 'quiero', 'querré'] },
+    { verb: 'enviar (to send)', tense: 'Futuro', pronoun: 'yo', ans: 'enviaré', sentence: 'Mañana le ___ el catálogo actualizado.', en: 'Tomorrow I will send you the updated catalog.', hint: '未來式規則變化：原形動詞 + -é', opts: ['enviaré', 'envié', 'envío', 'enviaba'] },
+    { verb: 'preferir (to prefer)', tense: 'Presente', pronoun: 'usted', ans: 'prefiere', sentence: '¿A qué punto ___ la carne?', en: 'How would you (usted) like your steak cooked?', hint: '現在式詞幹變化 e → ie', opts: ['prefiere', 'prefiero', 'prefería', 'prefirió'] },
+    { verb: 'haber (to have/be)', tense: 'Subjuntivo', pronoun: 'it/there', ans: 'haya', sentence: 'Espero que no ___ ningún problema con el envío.', en: 'I hope there is no problem with the shipment.', hint: 'espero que 後面必須接虛擬式：haya', opts: ['haya', 'hay', 'había', 'hubo'] },
+    { verb: 'hacer (to do/make)', tense: 'Indefinido', pronoun: 'nosotros', ans: 'hicimos', sentence: 'La semana pasada ___ un pedido de cien anillos.', en: 'Last week we placed an order for 100 rings.', hint: 'hacer 簡單過去式詞幹：hic-', opts: ['hicimos', 'hacemos', 'hacíamos', 'haremos'] },
+    { verb: 'ser (to be)', tense: 'Condicional', pronoun: 'it', ans: 'sería', sentence: '¿___ posible cambiar la habitación?', en: 'Would it be possible to change the room?', hint: '禮貌提問固定句型：¿Sería posible...?', opts: ['sería', 'es', 'fue', 'era'] },
+    { verb: 'trabajar (to work)', tense: 'Imperfecto', pronoun: 'yo', ans: 'trabajaba', sentence: 'Antes ___ en otra oficina en Hong Kong.', en: 'Before, I used to work at another office in Hong Kong.', hint: '描述過去的習慣動作，用未完成式 -aba', opts: ['trabajaba', 'trabajé', 'trabajo', 'trabajaré'] },
+    { verb: 'recomendar (to recommend)', tense: 'Presente', pronoun: 'usted', ans: 'recomienda', sentence: '¿Qué vino me ___ para esta cena?', en: 'Which wine do you recommend for this dinner?', hint: '現在式詞幹變化 e → ie', opts: ['recomienda', 'recomiendo', 'recomendó', 'recomendaba'] }
+  ];
+
+  let activeScenarioId = 'restaurant';
+  let tenseFilter = 'all';
+  let tensePool = [...TENSE_DRILLS];
+  let currentTenseQ = null;
+  let tenseAnswered = false;
+
   const savedTheme = localStorage.getItem('es_theme') || 'light';
   applyTheme(savedTheme);
 
@@ -465,10 +643,117 @@
     localStorage.setItem('es_theme', theme);
   }
   function toggleTheme() {
-    const cur = document.documentElement.getAttribute('data-theme');
-    applyTheme(cur === 'dark' ? 'light' : 'dark');
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   }
 
+  // 初始化情境與時態 UI
+  function initScenarios() {
+    const chips = document.getElementById('scenarioChips');
+    chips.innerHTML = SCENARIOS.map(s =>
+      '<button class="chip ' + (s.id === activeScenarioId ? 'active' : '') + '" onclick="selectScenario(\'' + s.id + '\', this)">' + s.label + '</button>'
+    ).join('');
+    renderScenario();
+    buildTensePool();
+  }
+
+  function setPracticeSubMode(mode, btn) {
+    document.querySelectorAll('#scModeChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-scenarios').classList.toggle('hidden', mode !== 'scenarios');
+    document.getElementById('panel-tenses').classList.toggle('hidden', mode !== 'tenses');
+  }
+
+  function selectScenario(id, btn) {
+    activeScenarioId = id;
+    document.querySelectorAll('#scenarioChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderScenario();
+  }
+
+  function renderScenario() {
+    const sc = SCENARIOS.find(s => s.id === activeScenarioId) || SCENARIOS[0];
+    document.getElementById('scenarioTitle').textContent = sc.title;
+    document.getElementById('scenarioDesc').textContent = sc.desc;
+    document.getElementById('scenarioList').innerHTML = sc.lines.map(l =>
+      '<div class="dialog-bubble ' + l.role + '">' +
+        '<div class="dialog-role"><span>' + escapeHtml(l.name) + '</span>' +
+        '<span><button class="icon-btn" style="padding:3px 7px;font-size:0.78rem;" onclick="speakText(\'' + escapeAttr(l.es) + '\', 0.95)">🔊</button> ' +
+        '<button class="icon-btn" style="padding:3px 7px;font-size:0.78rem;" onclick="speakText(\'' + escapeAttr(l.es) + '\', 0.72)">🐢</button></span></div>' +
+        '<div class="dialog-es selectable">' + escapeHtml(l.es) + '</div>' +
+        '<div class="dialog-en">' + escapeHtml(l.en) + '</div>' +
+        '<div class="dialog-tip">💡 ' + escapeHtml(l.tip) + '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  function setTenseFilter(t, btn) {
+    tenseFilter = t;
+    document.querySelectorAll('#tenseChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    buildTensePool();
+  }
+
+  function buildTensePool() {
+    tensePool = TENSE_DRILLS.filter(d => tenseFilter === 'all' || d.tense === tenseFilter);
+    if (tensePool.length === 0) tensePool = [...TENSE_DRILLS];
+    nextTenseQuestion();
+  }
+
+  function nextTenseQuestion() {
+    if (tensePool.length === 0) return;
+    currentTenseQ = tensePool[Math.floor(Math.random() * tensePool.length)];
+    tenseAnswered = false;
+    document.getElementById('tenseBadges').innerHTML =
+      '<span class="badge verb">' + escapeHtml(currentTenseQ.tense) + '</span>' +
+      '<span class="badge cat">' + escapeHtml(currentTenseQ.verb) + '</span>' +
+      '<span class="badge">' + escapeHtml(currentTenseQ.pronoun) + '</span>';
+    document.getElementById('tensePrompt').textContent = currentTenseQ.en;
+    document.getElementById('tenseSentence').textContent = currentTenseQ.sentence;
+    document.getElementById('tenseResult').innerHTML = '';
+    document.getElementById('tenseHint').classList.add('hidden');
+    document.getElementById('tenseCounter').textContent = '題庫：' + tensePool.length + ' 題';
+
+    const opts = [...currentTenseQ.opts].sort(() => Math.random() - 0.5);
+    const area = document.getElementById('tenseChoices');
+    area.innerHTML = '';
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = o;
+      b.onclick = () => checkTenseChoice(b, o === currentTenseQ.ans);
+      area.appendChild(b);
+    });
+  }
+
+  function checkTenseChoice(btn, ok) {
+    if (tenseAnswered) return;
+    tenseAnswered = true;
+    document.querySelectorAll('#tenseChoices .opt-btn').forEach(b => {
+      b.disabled = true;
+      if (b.textContent === currentTenseQ.ans) b.classList.add('correct');
+    });
+    const fullSentence = currentTenseQ.sentence.replace('___', currentTenseQ.ans);
+    document.getElementById('tenseSentence').textContent = fullSentence;
+    if (ok) {
+      score++;
+      document.getElementById('tenseResult').innerHTML = '<div class="result-msg ok">✅ 正確！</div>';
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById('tenseResult').innerHTML = '<div class="result-msg bad">❌ 正確答案是：' + escapeHtml(currentTenseQ.ans) + '</div>';
+    }
+    const hint = document.getElementById('tenseHint');
+    hint.innerHTML = '<h4>💡 文法提示</h4>' + escapeHtml(currentTenseQ.hint);
+    hint.classList.remove('hidden');
+    updateStats();
+  }
+
+  function speakTense(rate) {
+    if (!currentTenseQ) return;
+    const text = tenseAnswered ? currentTenseQ.sentence.replace('___', currentTenseQ.ans) : currentTenseQ.sentence.replace('___', '...');
+    speakText(text, rate);
+  }
+
+  // ================= 單字庫讀取 =================
   async function loadVocab() {
     const banner = document.getElementById('loadBanner');
     try {
@@ -513,10 +798,8 @@
   }
 
   function switchTab(name) {
-    document.querySelectorAll('.tab-btn').forEach(t => {
-      t.classList.toggle('active', t.dataset.tab === name);
-    });
-    ['quiz', 'dict', 'notes', 'mistakes'].forEach(t => {
+    document.querySelectorAll('.tab-btn').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    ['quiz', 'scenario', 'dict', 'notes', 'mistakes'].forEach(t => {
       document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -583,19 +866,12 @@
     const existing = notes[spanish] || '';
     const isEditing = editingNoteSpanish === spanish;
     let html = '';
-    if (existing && !isEditing) {
-      html += '<div class="note-preview selectable">📝 ' + escapeHtml(existing) + '</div>';
-    }
+    if (existing && !isEditing) html += '<div class="note-preview selectable">📝 ' + escapeHtml(existing) + '</div>';
     if (isEditing) {
       const safeId = 'note-' + btoa(unescape(encodeURIComponent(spanish))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 16);
-      html +=
-        '<div class="note-editor">' +
-          '<textarea id="' + safeId + '" placeholder="寫下筆記...">' + escapeHtml(existing) + '</textarea>' +
-          '<div class="note-actions">' +
-            '<button class="chip" onclick="openInlineNote(\'' + escapeAttr(spanish) + '\')">取消</button>' +
-            '<button class="primary" style="padding:6px 12px;font-size:0.8rem;" onclick="saveNote(\'' + escapeAttr(spanish) + '\', document.getElementById(\'' + safeId + '\').value)">儲存</button>' +
-          '</div>' +
-        '</div>';
+      html += '<div class="note-editor"><textarea id="' + safeId + '" placeholder="寫下筆記...">' + escapeHtml(existing) + '</textarea>' +
+        '<div class="note-actions"><button class="chip" onclick="openInlineNote(\'' + escapeAttr(spanish) + '\')">取消</button>' +
+        '<button class="primary" style="padding:6px 12px;font-size:0.8rem;" onclick="saveNote(\'' + escapeAttr(spanish) + '\', document.getElementById(\'' + safeId + '\').value)">儲存</button></div></div>';
     }
     return html;
   }
@@ -615,18 +891,11 @@
     }
     list.innerHTML = matched.map(es => {
       const item = vocab.find(v => v.spanish === es) || { spanish: es, english: '（自訂筆記）', remark: '' };
-      return '<div class="list-item">' +
-        '<div class="top">' +
-          '<div><span class="word-es selectable">' + escapeHtml(item.spanish) + '</span>' +
-          '<div class="word-en">' + escapeHtml(item.english) + '</div></div>' +
-          '<div class="icon-actions">' +
-            '<button class="icon-btn" onclick="speakText(\'' + escapeAttr(item.spanish) + '\', 0.95)">🔊</button>' +
-            '<button class="icon-btn" onclick="openInlineNote(\'' + escapeAttr(item.spanish) + '\')">✏️</button>' +
-          '</div>' +
-        '</div>' +
-        buildNoteBlock(item.spanish) +
-        buildExtLinks(item.spanish) +
-      '</div>';
+      return '<div class="list-item"><div class="top"><div><span class="word-es selectable">' + escapeHtml(item.spanish) + '</span>' +
+        '<div class="word-en">' + escapeHtml(item.english) + '</div></div><div class="icon-actions">' +
+        '<button class="icon-btn" onclick="speakText(\'' + escapeAttr(item.spanish) + '\', 0.95)">🔊</button>' +
+        '<button class="icon-btn" onclick="openInlineNote(\'' + escapeAttr(item.spanish) + '\')">✏️</button></div></div>' +
+        buildNoteBlock(item.spanish) + buildExtLinks(item.spanish) + '</div>';
     }).join('');
   }
 
@@ -710,9 +979,7 @@
     while (distractors.length < 3 && guard < 200) {
       guard++;
       const pick = vocab[Math.floor(Math.random() * vocab.length)];
-      if (pick.spanish !== currentQ.spanish && !distractors.some(d => d.english === pick.english)) {
-        distractors.push(pick);
-      }
+      if (pick.spanish !== currentQ.spanish && !distractors.some(d => d.english === pick.english)) distractors.push(pick);
     }
     const opts = [currentQ, ...distractors].sort(() => Math.random() - 0.5);
     opts.forEach(o => {
@@ -727,27 +994,22 @@
   function checkChoice(btn, isCorrect) {
     if (answered) return;
     answered = true;
-    document.querySelectorAll('.opt-btn').forEach(b => {
+    document.querySelectorAll('#choiceArea .opt-btn').forEach(b => {
       b.disabled = true;
       if (b.textContent === currentQ.english) b.classList.add('correct');
     });
     if (isCorrect) {
-      score++;
-      removeMistake(currentQ.spanish);
+      score++; removeMistake(currentQ.spanish);
       document.getElementById('resultMsg').innerHTML = '<div class="result-msg ok">✅ 答對了！</div>';
     } else {
-      btn.classList.add('wrong');
-      addMistake(currentQ);
+      btn.classList.add('wrong'); addMistake(currentQ);
       document.getElementById('resultMsg').innerHTML = '<div class="result-msg bad">❌ 答錯了，正確答案是：' + escapeHtml(currentQ.english) + '</div>';
     }
     document.getElementById('qSpanish').textContent = currentQ.spanish;
-    showExplanation(currentQ);
-    updateStats();
+    showExplanation(currentQ); updateStats();
   }
 
-  function normalize(str) {
-    return (str || '').trim().toLowerCase().replace(/[¿?¡!".,]/g, '');
-  }
+  function normalize(str) { return (str || '').trim().toLowerCase().replace(/[¿?¡!".,]/g, ''); }
 
   function checkTyped() {
     if (answered) return;
@@ -756,16 +1018,14 @@
     answered = true;
     const isCorrect = normalize(val) === normalize(currentQ.spanish);
     if (isCorrect) {
-      score++;
-      removeMistake(currentQ.spanish);
+      score++; removeMistake(currentQ.spanish);
       document.getElementById('resultMsg').innerHTML = '<div class="result-msg ok">✅ 拼寫正確！</div>';
     } else {
       addMistake(currentQ);
       document.getElementById('resultMsg').innerHTML = '<div class="result-msg bad">❌ 你輸入「' + escapeHtml(val) + '」，正確是：<strong>' + escapeHtml(currentQ.spanish) + '</strong></div>';
     }
     document.getElementById('qSpanish').textContent = currentQ.spanish;
-    showExplanation(currentQ);
-    updateStats();
+    showExplanation(currentQ); updateStats();
   }
 
   function insertChar(ch) {
@@ -773,8 +1033,7 @@
     const start = input.selectionStart || input.value.length;
     const end = input.selectionEnd || input.value.length;
     input.value = input.value.slice(0, start) + ch + input.value.slice(end);
-    input.focus();
-    input.setSelectionRange(start + 1, start + 1);
+    input.focus(); input.setSelectionRange(start + 1, start + 1);
   }
 
   function showExplanation(item) {
@@ -802,8 +1061,8 @@
     if (mistakes.length === 0) { el.innerHTML = '<div class="empty">太棒了！目前沒有錯題紀錄。</div>'; return; }
     el.innerHTML = mistakes.map(m =>
       '<div class="list-item"><div class="top"><div><span class="word-es selectable">' + escapeHtml(m.spanish) + '</span>' +
-      '<div class="word-en">' + escapeHtml(m.english) + '</div></div>' +
-      '<div class="icon-actions"><button class="icon-btn" onclick="speakText(\'' + escapeAttr(m.spanish) + '\', 0.9)">🔊</button>' +
+      '<div class="word-en">' + escapeHtml(m.english) + '</div></div><div class="icon-actions">' +
+      '<button class="icon-btn" onclick="speakText(\'' + escapeAttr(m.spanish) + '\', 0.9)">🔊</button>' +
       '<button class="icon-btn" onclick="openInlineNote(\'' + escapeAttr(m.spanish) + '\')">📝</button></div></div>' +
       (m.remark ? '<div class="word-remark">' + escapeHtml(m.remark) + '</div>' : '') +
       buildNoteBlock(m.spanish) + buildExtLinks(m.spanish) + '</div>'
@@ -813,8 +1072,7 @@
   function setDictType(type, btn) {
     dictTypeFilter = type;
     document.querySelectorAll('#dictTypeChips .chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    renderDict();
+    btn.classList.add('active'); renderDict();
   }
 
   function renderDict() {
@@ -837,8 +1095,8 @@
       '</div><div class="icon-actions">' +
       '<button class="icon-btn" onclick="speakText(\'' + escapeAttr(item.spanish) + '\', 1.0)">🔊</button>' +
       '<button class="icon-btn" onclick="speakText(\'' + escapeAttr(item.spanish) + '\', 0.72)">🐢</button>' +
-      '<button class="icon-btn" onclick="openInlineNote(\'' + escapeAttr(item.spanish) + '\')">📝</button>' +
-      '</div></div><div class="word-en">' + escapeHtml(item.english) + '</div>' +
+      '<button class="icon-btn" onclick="openInlineNote(\'' + escapeAttr(item.spanish) + '\')">📝</button></div></div>' +
+      '<div class="word-en">' + escapeHtml(item.english) + '</div>' +
       (item.remark ? '<div class="word-remark">' + escapeHtml(item.remark) + '</div>' : '') +
       buildNoteBlock(item.spanish) + buildExtLinks(item.spanish) + '</div>'
     ).join('');
@@ -870,13 +1128,10 @@
     rec.start();
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-  }
-  function escapeAttr(s) {
-    return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;');
-  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+  function escapeAttr(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
 
+  initScenarios();
   loadVocab();
 </script>
 </body>
