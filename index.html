@@ -1,125 +1,322 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>¡Hola, Perrito! 西班牙語特訓室</title>
   <style>
-    :root {
-      --bg: #f5f3ef;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #d97706;
-      --primary-dark: #b45309;
-      --primary-soft: #fef3c7;
-      --success: #059669;
-      --success-soft: #d1fae5;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --border: #e5e7eb;
-      --radius: 16px;
+    /* ================= 雙主題配色（奶油手帳風 / 深墨綠夜間風） ================= */
+    :root[data-theme="light"] {
+      --bg: #f6f3ec;
+      --surface: #ffffff;
+      --surface-soft: #fcfaf5;
+      --nav-bg: rgba(255, 253, 248, 0.94);
+      --text: #2c2825;
+      --muted: #78716c;
+      --primary: #e8a838;
+      --primary-hover: #d49426;
+      --primary-text: #2c2210;
+      --primary-soft: #fdf2d6;
+      --accent-green: #2d6a4f;
+      --accent-green-soft: #e6f4ec;
+      --danger: #c94a38;
+      --danger-soft: #fdebe8;
+      --border: #ebe5d8;
+      --shadow: 0 4px 16px rgba(44, 40, 37, 0.05);
+      --pill-bg: #f0ebe0;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 720px; }
-    header { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-    header h1 { margin: 0; font-size: 1.2rem; color: var(--text); }
-    header .sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-    .stats { display: flex; gap: 8px; font-size: 0.82rem; flex-wrap: wrap; }
-    .pill { background: var(--primary-soft); color: var(--primary-dark); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
-    .pill.err { background: var(--danger-soft); color: var(--danger); }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .tab { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 10px 6px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; transition: 0.15s; }
-    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 12px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    select, button, input[type="text"], input[type="search"] { border-radius: 10px; border: 1px solid var(--border); padding: 8px 12px; font-size: 0.9rem; background: #fff; color: var(--text); }
-    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
-    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.primary:hover { background: var(--primary-dark); }
-    button.soft { background: var(--primary-soft); color: var(--primary-dark); border-color: #fde68a; }
-    button.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1b15;
+      --surface: #17271f;
+      --surface-soft: #1d3026;
+      --nav-bg: rgba(15, 27, 21, 0.95);
+      --text: #f1f5f2;
+      --muted: #9cb3a5;
+      --primary: #f5b942;
+      --primary-hover: #e5a830;
+      --primary-text: #141c17;
+      --primary-soft: #3a321a;
+      --accent-green: #52b788;
+      --accent-green-soft: #1e3a2d;
+      --danger: #f07167;
+      --danger-soft: #3d2120;
+      --border: #263d31;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --pill-bg: #22362c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 問題一核心修復：全域禁止按鈕、標籤、介面文字被長按選取 */
+    button, .tab-btn, .pill, .badge, .opt-btn, .icon-btn, header, nav, .prompt-en, .controls, .audio-bar, .accent-bar {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    /* 只有單字本身與輸入框允許選取與複製 */
+    .selectable, input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 92px; /* 底部留空間給固定導覽列 */
+      display: flex;
+      justify-content: center;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app { width: 100%; max-width: 680px; }
+
+    /* ================= 頂部 Header ================= */
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .brand .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--pill-bg);
+      color: var(--text); font-size: 1rem; display: flex;
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stat-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); padding: 5px 12px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+    }
+    .stat-pill.accent { background: var(--primary-soft); border-color: transparent; color: var(--text); }
+    .stat-pill.err { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+
+    /* ================= 卡片與通用元件 ================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .controls select:last-child:nth-child(odd) { grid-column: span 2; }
+    @media (min-width: 520px) { .controls { grid-template-columns: repeat(3, 1fr); } .controls select:last-child:nth-child(odd) { grid-column: auto; } }
+
+    select, input[type="text"], input[type="search"], textarea {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      background: var(--surface-soft);
+      color: var(--text);
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+
+    button {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface-soft);
+      color: var(--text);
+      transition: transform 0.08s ease, background 0.15s;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--primary); color: var(--primary-text); border-color: transparent; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.soft { background: var(--primary-soft); color: var(--text); border-color: transparent; }
+    button.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    button.chip {
+      border-radius: 999px; padding: 6px 12px; font-size: 0.82rem;
+      background: var(--pill-bg); border: 1px solid transparent;
+    }
+    button.chip.active { background: var(--primary); color: var(--primary-text); }
+
+    /* ================= 題目區 ================= */
     .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .badge { font-size: 0.76rem; padding: 3px 9px; border-radius: 8px; background: #f3f4f6; color: #374151; font-weight: 600; }
-    .badge.tense { background: #e0e7ff; color: #3730a3; }
-    .badge.verb { background: #fef3c7; color: #92400e; }
-    .badge.cat { background: #d1fae5; color: #065f46; }
-    .prompt-en { font-size: 1.05rem; font-weight: 600; margin: 10px 0 6px; line-height: 1.45; }
-    .sentence-box { background: #fafaf9; border: 2px dashed #d6d3d1; border-radius: 12px; padding: 16px; font-size: 1.35rem; font-weight: 700; text-align: center; margin: 10px 0 14px; line-height: 1.5; color: #111827; }
-    .audio-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
-    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    @media (max-width: 480px) { .options { grid-template-columns: 1fr; } }
-    .opt-btn { padding: 12px; font-size: 0.98rem; border: 2px solid var(--border); background: #fff; border-radius: 12px; text-align: center; }
-    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #fffbeb; }
-    .opt-btn.correct { background: var(--success-soft); border-color: var(--success); color: #065f46; }
-    .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: #991b1b; }
+    .badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; background: var(--pill-bg); color: var(--muted); font-weight: 600; }
+    .badge.cat { background: var(--accent-green-soft); color: var(--accent-green); }
+    .badge.verb { background: var(--primary-soft); color: var(--text); }
+
+    .prompt-en { font-size: 1rem; font-weight: 600; color: var(--muted); margin: 8px 0; }
+    .sentence-box {
+      background: var(--surface-soft);
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      padding: 20px 14px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 10px 0 14px;
+      line-height: 1.4;
+    }
+    .audio-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .audio-bar button { border-radius: 999px; padding: 9px 15px; font-size: 0.86rem; }
+    .speak-status { font-size: 0.84rem; color: var(--accent-green); text-align: center; min-height: 20px; margin-bottom: 10px; font-weight: 600; }
+
+    .options { display: grid; grid-template-columns: 1fr; gap: 9px; margin-bottom: 12px; }
+    @media (min-width: 500px) { .options { grid-template-columns: 1fr 1fr; } }
+    .opt-btn {
+      padding: 14px 12px; font-size: 0.98rem; border: 1.5px solid var(--border);
+      background: var(--surface); border-radius: 16px; text-align: center;
+    }
+    .opt-btn.correct { background: var(--accent-green-soft); border-color: var(--accent-green); color: var(--accent-green); }
+    .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .accent-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+    .accent-bar button { padding: 6px 11px; border-radius: 10px; background: var(--pill-bg); border: none; }
     .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .input-row input { flex: 1; padding: 11px 12px; font-size: 1rem; border: 2px solid var(--border); border-radius: 12px; }
-    .input-row input:focus { outline: none; border-color: var(--primary); }
-    .accent-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-    .accent-bar button { padding: 5px 10px; font-size: 0.9rem; background: #f3f4f6; }
-    .explain-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px; margin-top: 12px; line-height: 1.55; font-size: 0.92rem; }
-    .explain-box h4 { margin: 0 0 6px; color: #92400e; font-size: 0.96rem; }
-    .ext-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .ext-links a { text-decoration: none; font-size: 0.78rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 4px 9px; border-radius: 7px; border: 1px solid #bfdbfe; }
-    .result-msg { padding: 10px 12px; border-radius: 10px; font-weight: 600; margin-top: 8px; font-size: 0.95rem; }
-    .result-msg.ok { background: var(--success-soft); color: #065f46; }
-    .result-msg.bad { background: var(--danger-soft); color: #991b1b; }
-    .speak-status { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 6px; min-height: 18px; }
-    .list-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafaf9; }
-    .list-item .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
-    .word-es { font-size: 1.08rem; font-weight: 700; color: #111827; }
-    .word-en { font-size: 0.94rem; color: #374151; margin: 2px 0; }
-    .word-remark { font-size: 0.84rem; color: #92400e; background: #fef3c7; padding: 4px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; }
-    .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .input-row input { flex: 1; }
+
+    .result-msg { padding: 11px 14px; border-radius: 14px; font-weight: 700; margin-top: 8px; font-size: 0.94rem; }
+    .result-msg.ok { background: var(--accent-green-soft); color: var(--accent-green); }
+    .result-msg.bad { background: var(--danger-soft); color: var(--danger); }
+
+    .explain-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+    .explain-box h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .ext-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .ext-links a {
+      text-decoration: none; font-size: 0.76rem; font-weight: 600;
+      color: var(--text); background: var(--pill-bg);
+      padding: 5px 10px; border-radius: 999px;
+    }
+
+    /* ================= 筆記區樣式 ================= */
+    .note-box { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; }
+    .note-preview {
+      font-size: 0.85rem;
+      background: var(--primary-soft);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      margin-top: 6px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .note-editor { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .note-editor textarea { width: 100%; min-height: 68px; resize: vertical; font-size: 0.88rem; }
+    .note-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+    /* ================= 列表卡片 ================= */
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+    .list-item .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .word-es { font-size: 1.12rem; font-weight: 800; }
+    .word-en { font-size: 0.92rem; color: var(--muted); margin: 3px 0; }
+    .word-remark {
+      font-size: 0.82rem; color: var(--text); background: var(--pill-bg);
+      padding: 4px 9px; border-radius: 8px; display: inline-block; margin-top: 4px;
+    }
+    .icon-actions { display: flex; gap: 5px; }
+    .icon-btn {
+      padding: 6px 9px; border-radius: 10px; font-size: 0.85rem;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .search-bar input { flex: 1; min-width: 180px; }
-    .empty { text-align: center; color: var(--muted); padding: 28px 10px; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 12px; font-size: 0.92rem; }
     .hidden { display: none; }
-    .status-banner { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: 12px; }
-    .status-banner.err { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-    .next-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .status-banner { background: var(--primary-soft); color: var(--text); border-radius: 14px; padding: 10px 14px; font-size: 0.85rem; margin-bottom: 12px; }
+    .status-banner.err { background: var(--danger-soft); color: var(--danger); }
+    .next-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
+
+    /* ================= 底部固定導覽列（參考原生 App 質感） ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+    .bottom-nav-inner {
+      width: 100%; max-width: 680px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn .ico { font-size: 1.25rem; line-height: 1.1; }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--text);
+    }
+    :root[data-theme="dark"] .tab-btn.active {
+      color: var(--primary);
+    }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#d35400">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <div class="app">
   <header>
-    <div style="display: flex; align-items: center; gap: 12px;">
-      <img src="./logo.webp" alt="¡Hola, Perrito! Logo" style="width: 56px; height: 56px; border-radius: 14px; object-fit: cover; border: 1px solid #fde68a;">
-      <div>
-        <h1>¡Hola, Perrito! 西班牙語特訓室</h1>
-        <div class="sub">聽說練習 · 動詞變位 · 雲端單字庫</div>
-      </div>
+    <div class="brand">
+      <h1>¡Hola, Perrito! 西班牙語特訓室</h1>
+      <div class="sub">聽力測驗 · 字典變位 · 個人筆記本</div>
     </div>
-    <div class="stats">
-      <span class="pill" id="statTotal">詞庫: 讀取中...</span>
-      <span class="pill" id="statScore">答對: 0</span>
-      <span class="pill err" id="statWrong">錯題: 0</span>
+    <div class="header-actions">
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="切換奶油日間 / 深墨綠夜間模式">🌙</button>
     </div>
   </header>
 
-  <div id="loadBanner" class="status-banner">正在讀取 spanish_vocab.json 單字庫...</div>
-  
-<div style="margin: 15px 0; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-  <strong>➕ 新增單字：</strong>
-  <input id="newEs" type="text" placeholder="西班牙文 (例: hola)" style="padding: 6px; border: 1px solid #94a3b8; border-radius: 4px;">
-  <input id="newEn" type="text" placeholder="英文意思 (例: hello)" style="padding: 6px; border: 1px solid #94a3b8; border-radius: 4px;">
-  <input id="newCat" type="text" placeholder="分類 (預設 General)" style="padding: 6px; border: 1px solid #94a3b8; border-radius: 4px;">
-  <button onclick="addNewWord()" style="padding: 6px 14px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">存進雲端</button>
-  <span id="addMsg" style="font-size: 13px; color: #059669;"></span>
-</div>
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('quiz', this)">🎯 測驗 & 聽力</button>
-    <button class="tab" onclick="switchTab('dict', this)">📚 字典 & 變位</button>
-    <button class="tab" onclick="switchTab('mistakes', this)">🔥 錯題本 (<span id="mCount">0</span>)</button>
+  <div class="stats">
+    <span class="stat-pill" id="statTotal">詞庫: 讀取中...</span>
+    <span class="stat-pill accent" id="statScore">答對: 0</span>
+    <span class="stat-pill err" id="statWrong">錯題: 0</span>
+    <span class="stat-pill" id="statNotes">筆記: 0</span>
   </div>
 
-  <!-- QUIZ TAB -->
+  <div id="loadBanner" class="status-banner">正在讀取 spanish_vocab.json 單字庫...</div>
+
+  <!-- 1. QUIZ TAB -->
   <div id="tab-quiz">
     <div class="card">
       <div class="controls">
@@ -132,7 +329,7 @@
         </select>
         <select id="modeSelect" onchange="renderQuestion()">
           <option value="choice">選擇題模式</option>
-          <option value="type">拼字填空（防錯字）</option>
+          <option value="type">拼字填空模式</option>
           <option value="listen">純聽力磨耳模式</option>
         </select>
         <select id="accentSelect">
@@ -143,22 +340,20 @@
 
       <div class="badge-row" id="qBadges"></div>
       <div class="prompt-en" id="qPrompt"></div>
-      <div class="sentence-box" id="qSpanish"></div>
+      <div class="sentence-box selectable" id="qSpanish"></div>
 
       <div class="audio-bar">
         <button class="soft" onclick="speakText(currentQ?.spanish, 1.0)">🔊 正常朗讀</button>
         <button class="soft" onclick="speakText(currentQ?.spanish, 0.72)">🐢 慢速朗讀</button>
-        <button class="soft" id="micBtn" onclick="startSpeechCheck()">🎤 跟讀檢測</button>
+        <button class="soft" onclick="startSpeechCheck()">🎤 跟讀檢測</button>
       </div>
       <div class="speak-status" id="speakStatus"></div>
 
-      <!-- Multiple Choice -->
       <div id="choiceArea" class="options"></div>
 
-      <!-- Typing Area -->
       <div id="typeArea" class="hidden">
         <div class="accent-bar">
-          <span style="font-size:0.8rem;color:var(--muted);">快捷重音：</span>
+          <span style="font-size:0.78rem;color:var(--muted);">重音：</span>
           <button type="button" onclick="insertChar('á')">á</button>
           <button type="button" onclick="insertChar('é')">é</button>
           <button type="button" onclick="insertChar('í')">í</button>
@@ -168,7 +363,7 @@
           <button type="button" onclick="insertChar('ü')">ü</button>
         </div>
         <div class="input-row">
-          <input type="text" id="typeInput" placeholder="請輸入西班牙文單字..." autocomplete="off" onkeydown="if(event.key==='Enter') checkTyped()" />
+          <input type="text" id="typeInput" placeholder="輸入西班牙文..." autocomplete="off" onkeydown="if(event.key==='Enter') checkTyped()" />
           <button class="primary" onclick="checkTyped()">送出</button>
         </div>
       </div>
@@ -176,42 +371,60 @@
       <div id="resultMsg"></div>
       <div id="explainBox" class="explain-box hidden"></div>
 
+      <!-- 題目下方即時筆記 -->
+      <div id="quizNoteArea" class="note-box hidden"></div>
+
       <div class="next-row">
+        <button class="chip" onclick="toggleQuizNote()">📝 記筆記</button>
         <button class="primary" onclick="nextQuestion()">下一題 ➜</button>
       </div>
     </div>
   </div>
 
-  <!-- DICTIONARY TAB -->
+  <!-- 2. DICTIONARY TAB -->
   <div id="tab-dict" class="hidden">
     <div class="card">
       <div class="search-bar">
-        <input type="search" id="dictSearch" placeholder="搜尋西文、英文、或備註..." oninput="renderDict()" />
+        <input type="search" id="dictSearch" placeholder="搜尋西文、英文、備註或筆記..." oninput="renderDict()" />
         <select id="dictCat" onchange="renderDict()">
           <option value="all">全部分類</option>
         </select>
-        <select id="dictType" onchange="renderDict()">
-          <option value="all">全部詞性</option>
-          <option value="verb">動詞 (verb)</option>
-          <option value="n">名詞 (n)</option>
-          <option value="adj">形容詞 (adj)</option>
-          <option value="phrase">片語 (phrase)</option>
-          <option value="adv">副詞 (adv)</option>
-        </select>
       </div>
-      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;" id="dictCount"></div>
+      <div class="chip-row" id="dictTypeChips">
+        <button class="chip active" data-type="all" onclick="setDictType('all', this)">全部</button>
+        <button class="chip" data-type="verb" onclick="setDictType('verb', this)">動詞</button>
+        <button class="chip" data-type="n" onclick="setDictType('n', this)">名詞</button>
+        <button class="chip" data-type="adj" onclick="setDictType('adj', this)">形容詞</button>
+        <button class="chip" data-type="phrase" onclick="setDictType('phrase', this)">片語</button>
+        <button class="chip" data-type="hasnote" onclick="setDictType('hasnote', this)">📝 有筆記</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;" id="dictCount"></div>
       <div id="dictList"></div>
     </div>
   </div>
 
-  <!-- MISTAKES TAB -->
+  <!-- 3. NOTES TAB (新增專屬筆記本) -->
+  <div id="tab-notes" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <strong>📝 我的學習筆記本</strong>
+        <button class="danger" onclick="clearAllNotes()" style="padding:6px 11px;font-size:0.8rem;">清空全部</button>
+      </div>
+      <div class="search-bar">
+        <input type="search" id="noteSearch" placeholder="搜尋筆記內容或單字..." oninput="renderNotesTab()" />
+      </div>
+      <div id="notesList"></div>
+    </div>
+  </div>
+
+  <!-- 4. MISTAKES TAB -->
   <div id="tab-mistakes" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-        <strong>需要加強的錯題</strong>
-        <div style="display:flex;gap:8px;">
-          <button class="soft" onclick="practiceMistakes()">開始重練錯題</button>
-          <button class="danger" onclick="clearMistakes()">清空錯題</button>
+        <strong>🔥 需要加強的錯題</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="soft" onclick="practiceMistakes()" style="padding:7px 11px;font-size:0.82rem;">開始重練</button>
+          <button class="danger" onclick="clearMistakes()" style="padding:7px 11px;font-size:0.82rem;">清空</button>
         </div>
       </div>
       <div id="mistakeList"></div>
@@ -219,33 +432,60 @@
   </div>
 </div>
 
+<!-- 底部固定導覽列 -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="tab-btn active" data-tab="quiz" onclick="switchTab('quiz')">
+      <span class="ico">🎯</span><span>測驗</span>
+    </button>
+    <button class="tab-btn" data-tab="dict" onclick="switchTab('dict')">
+      <span class="ico">📚</span><span>字典</span>
+    </button>
+    <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">
+      <span class="ico">📝</span><span>筆記 (<span id="nCount">0</span>)</span>
+    </button>
+    <button class="tab-btn" data-tab="mistakes" onclick="switchTab('mistakes')">
+      <span class="ico">🔥</span><span>錯題 (<span id="mCount">0</span>)</span>
+    </button>
+  </div>
+</nav>
+
 <script>
   let vocab = [];
   let pool = [];
   let currentQ = null;
   let answered = false;
   let score = 0;
-  let mistakes = JSON.parse(localStorage.getItem('es_mistakes_v2') || '[]');
+  let dictTypeFilter = 'all';
   let practicingMistakesOnly = false;
+  let editingNoteSpanish = null;
 
- // 初始化 Supabase
-const SUPABASE_URL = 'https://qqzesrvbculygkkjseya.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_PkK_RwZDP09em6XwSL1JmA_2ECbfhvE';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let mistakes = JSON.parse(localStorage.getItem('es_mistakes_v2') || '[]');
+  let notes = JSON.parse(localStorage.getItem('es_notes_v1') || '{}'); // { "nombre": "我的記憶口訣..." }
 
-async function loadVocab() {
-  const banner = document.getElementById('loadBanner');
-  try {
-    banner.textContent = '正在從 Supabase 雲端讀取單字庫...';
-    const { data, error } = await db
-      .from('vocabularies')
-      .select('*');
+  // 主題初始化
+  const savedTheme = localStorage.getItem('es_theme') || 'light';
+  applyTheme(savedTheme);
 
-    if (error) throw error;
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('es_theme', theme);
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  }
 
-    vocab = data
-      .filter(item => item && item.spanish && item.english)
-      .map((item, idx) => ({
+  async function loadVocab() {
+    const banner = document.getElementById('loadBanner');
+    try {
+      const res = await fetch('./spanish_vocab.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rawText = await res.text();
+      const safeText = rawText.replace(/:\s*NaN\b/g, ': null');
+      const data = JSON.parse(safeText);
+      vocab = data.filter(item => item && item.spanish && item.english).map((item, idx) => ({
         id: idx,
         category: (item.category || 'General').trim(),
         sub_cat: (item.sub_cat || '').trim(),
@@ -256,84 +496,167 @@ async function loadVocab() {
         remark: (item.remark || '').trim()
       }));
 
-    banner.classList.add('hidden');
-    document.getElementById('statTotal').textContent = `詞庫: ${vocab.length} 筆`;
-    populateCategories();
-    updateStats();
-    buildPool();
-    renderDict();
-    renderMistakes();
- } catch (err) {
-    banner.className = 'status-banner err';
-    banner.innerHTML = `讀取 Supabase 失敗（${err.message}）。`;
-  }
- }
-// 把新單字寄到 Supabase 倉庫
-async function addNewWord() {
-  const es = document.getElementById('newEs').value.trim();
-  const en = document.getElementById('newEn').value.trim();
-  const cat = document.getElementById('newCat').value.trim() || 'General';
-  const msg = document.getElementById('addMsg');
-
-  if (!es || !en) {
-    msg.style.color = '#dc2626';
-    msg.textContent = '請先填寫西班牙文和英文喔！';
-    return;
+      banner.classList.add('hidden');
+      document.getElementById('statTotal').textContent = `詞庫: ${vocab.length}`;
+      populateCategories();
+      updateStats();
+      buildPool();
+      renderDict();
+      renderNotesTab();
+      renderMistakes();
+    } catch (err) {
+      banner.className = 'status-banner err';
+      banner.innerHTML = `讀取 <strong>spanish_vocab.json</strong> 失敗（${err.message}）。請確認檔案位於同一資料夾。`;
+    }
   }
 
-  msg.style.color = '#2563eb';
-  msg.textContent = '寄送中...';
-
-  const { error } = await db
-    .from('vocabularies')
-    .insert([{ spanish: es, english: en, category: cat }]);
-
-  if (error) {
-    msg.style.color = '#dc2626';
-    msg.textContent = '失敗：' + error.message;
-  } else {
-    msg.style.color = '#059669';
-    msg.textContent = '成功新增！重新整理就會出現囉 🎉';
-    document.getElementById('newEs').value = '';
-    document.getElementById('newEn').value = '';
-    loadVocab(); // 自動重新抓取最新單字庫
-  }
-}
   function populateCategories() {
     const sel = document.getElementById('dictCat');
     const cats = [...new Set(vocab.map(v => v.category).filter(Boolean))].sort();
     cats.forEach(c => {
       const opt = document.createElement('option');
-      opt.value = c;
-      opt.textContent = c;
+      opt.value = c; opt.textContent = c;
       sel.appendChild(opt);
     });
   }
 
-  function switchTab(name, btn) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    ['quiz', 'dict', 'mistakes'].forEach(t => {
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === name);
+    });
+    ['quiz', 'dict', 'notes', 'mistakes'].forEach(t => {
       document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (name === 'mistakes') renderMistakes();
     if (name === 'dict') renderDict();
+    if (name === 'notes') renderNotesTab();
   }
 
   function updateStats() {
+    const noteTotal = Object.keys(notes).filter(k => notes[k] && notes[k].trim()).length;
     document.getElementById('statScore').textContent = `答對: ${score}`;
     document.getElementById('statWrong').textContent = `錯題: ${mistakes.length}`;
+    document.getElementById('statNotes').textContent = `筆記: ${noteTotal}`;
     document.getElementById('mCount').textContent = mistakes.length;
+    document.getElementById('nCount').textContent = noteTotal;
     localStorage.setItem('es_mistakes_v2', JSON.stringify(mistakes));
+    localStorage.setItem('es_notes_v1', JSON.stringify(notes));
   }
 
+  // ================= 筆記功能邏輯 =================
+  function saveNote(spanish, text) {
+    const clean = text.trim();
+    if (clean) notes[spanish] = clean;
+    else delete notes[spanish];
+    editingNoteSpanish = null;
+    updateStats();
+    if (!document.getElementById('tab-quiz').classList.contains('hidden')) renderQuizNote();
+    if (!document.getElementById('tab-dict').classList.contains('hidden')) renderDict();
+    if (!document.getElementById('tab-notes').classList.contains('hidden')) renderNotesTab();
+    if (!document.getElementById('tab-mistakes').classList.contains('hidden')) renderMistakes();
+  }
+
+  function toggleQuizNote() {
+    if (!currentQ) return;
+    const area = document.getElementById('quizNoteArea');
+    area.classList.toggle('hidden');
+    if (!area.classList.contains('hidden')) renderQuizNote(true);
+  }
+
+  function renderQuizNote(focusInput = false) {
+    if (!currentQ) return;
+    const area = document.getElementById('quizNoteArea');
+    const existing = notes[currentQ.spanish] || '';
+    area.innerHTML = `
+      <div style="font-size:0.82rem;font-weight:700;">📝 「${escapeHtml(currentQ.spanish)}」的個人筆記</div>
+      <div class="note-editor">
+        <textarea id="quizNoteInput" placeholder="輸入你的記憶口訣、例句或容易搞錯的地方...">${escapeHtml(existing)}</textarea>
+        <div class="note-actions">
+          <button class="chip" onclick="document.getElementById('quizNoteArea').classList.add('hidden')">收起</button>
+          <button class="primary" style="padding:6px 14px;font-size:0.82rem;" onclick="saveNote('${escapeAttr(currentQ.spanish)}', document.getElementById('quizNoteInput').value)">儲存筆記</button>
+        </div>
+      </div>
+    `;
+    if (existing) area.classList.remove('hidden');
+    if (focusInput) setTimeout(() => document.getElementById('quizNoteInput')?.focus(), 80);
+  }
+
+  function openInlineNote(spanish) {
+    editingNoteSpanish = editingNoteSpanish === spanish ? null : spanish;
+    if (!document.getElementById('tab-dict').classList.contains('hidden')) renderDict();
+    if (!document.getElementById('tab-notes').classList.contains('hidden')) renderNotesTab();
+    if (!document.getElementById('tab-mistakes').classList.contains('hidden')) renderMistakes();
+  }
+
+  function buildNoteBlock(spanish) {
+    const existing = notes[spanish] || '';
+    const isEditing = editingNoteSpanish === spanish;
+    let html = '';
+    if (existing && !isEditing) {
+      html += `<div class="note-preview selectable">📝 ${escapeHtml(existing)}</div>`;
+    }
+    if (isEditing) {
+      const safeId = 'note-' + btoa(unescape(encodeURIComponent(spanish))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 16);
+      html += `
+        <div class="note-editor">
+          <textarea id="${safeId}" placeholder="寫下筆記...">${escapeHtml(existing)}</textarea>
+          <div class="note-actions">
+            <button class="chip" onclick="openInlineNote('${escapeAttr(spanish)}')">取消</button>
+            <button class="primary" style="padding:6px 12px;font-size:0.8rem;" onclick="saveNote('${escapeAttr(spanish)}', document.getElementById('${safeId}').value)">儲存</button>
+          </div>
+        </div>
+      `;
+    }
+    return html;
+  }
+
+  function renderNotesTab() {
+    const q = (document.getElementById('noteSearch').value || '').trim().toLowerCase();
+    const list = document.getElementById('notesList');
+    const keys = Object.keys(notes).filter(k => notes[k] && notes[k].trim());
+    const matched = keys.filter(es => {
+      const item = vocab.find(v => v.spanish === es) || { spanish: es, english: '' };
+      if (!q) return true;
+      return es.toLowerCase().includes(q) || item.english.toLowerCase().includes(q) || notes[es].toLowerCase().includes(q);
+    });
+    if (matched.length === 0) {
+      list.innerHTML = '<div class="empty">還沒有符合的筆記。在測驗或字典中點擊「📝」就能隨時記下來！</div>';
+      return;
+    }
+    list.innerHTML = matched.map(es => {
+      const item = vocab.find(v => v.spanish === es) || { spanish: es, english: '（自訂筆記）', remark: '' };
+      return `
+        <div class="list-item">
+          <div class="top">
+            <div>
+              <span class="word-es selectable">${escapeHtml(item.spanish)}</span>
+              <div class="word-en">${escapeHtml(item.english)}</div>
+            </div>
+            <div class="icon-actions">
+              <button class="icon-btn" onclick="speakText('${escapeAttr(item.spanish)}', 0.95)">🔊</button>
+              <button class="icon-btn" onclick="openInlineNote('${escapeAttr(item.spanish)}')">✏️</button>
+            </div>
+          </div>
+          ${buildNoteBlock(item.spanish)}
+          ${buildExtLinks(item.spanish)}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function clearAllNotes() {
+    if (!confirm('確定要清空所有學習筆記嗎？')) return;
+    notes = {};
+    updateStats();
+    renderNotesTab();
+  }
+
+  // ================= 測驗邏輯 =================
   function buildPool() {
     practicingMistakesOnly = false;
     const type = document.getElementById('typeFilter').value;
-    pool = vocab.filter(item => {
-      if (type === 'all') return true;
-      return item.word_type.toLowerCase().includes(type);
-    });
+    pool = vocab.filter(item => type === 'all' || item.word_type.toLowerCase().includes(type));
     if (pool.length === 0) pool = [...vocab];
     nextQuestion();
   }
@@ -342,8 +665,7 @@ async function addNewWord() {
     if (mistakes.length === 0) return alert('目前沒有錯題！');
     practicingMistakesOnly = true;
     pool = [...mistakes];
-    const quizTabBtn = document.querySelectorAll('.tab')[0];
-    switchTab('quiz', quizTabBtn);
+    switchTab('quiz');
     nextQuestion();
   }
 
@@ -355,19 +677,24 @@ async function addNewWord() {
     document.getElementById('resultMsg').innerHTML = '';
     document.getElementById('explainBox').classList.add('hidden');
     document.getElementById('typeInput').value = '';
+    const noteArea = document.getElementById('quizNoteArea');
+    if (notes[currentQ.spanish]) {
+      renderQuizNote(false);
+    } else {
+      noteArea.classList.add('hidden');
+      noteArea.innerHTML = '';
+    }
     renderQuestion();
   }
 
   function renderQuestion() {
     if (!currentQ) return;
     const mode = document.getElementById('modeSelect').value;
-
-    // Badges
     const badges = [];
     if (currentQ.category) badges.push(`<span class="badge cat">${escapeHtml(currentQ.category)}</span>`);
-    if (currentQ.word_type) badges.push(`<span class="badge ${currentQ.word_type.includes('verb') ? 'verb' : 'tense'}">${escapeHtml(currentQ.word_type)}</span>`);
+    if (currentQ.word_type) badges.push(`<span class="badge ${currentQ.word_type.includes('verb') ? 'verb' : ''}">${escapeHtml(currentQ.word_type)}</span>`);
     if (currentQ.gender) badges.push(`<span class="badge">${escapeHtml(currentQ.gender)}</span>`);
-    if (practicingMistakesOnly) badges.push(`<span class="badge" style="background:#fee2e2;color:#991b1b;">🔥 錯題重練中</span>`);
+    if (practicingMistakesOnly) badges.push(`<span class="badge" style="background:var(--danger-soft);color:var(--danger);">🔥 錯題重練</span>`);
     document.getElementById('qBadges').innerHTML = badges.join('');
 
     const promptEl = document.getElementById('qPrompt');
@@ -376,20 +703,20 @@ async function addNewWord() {
     const typeArea = document.getElementById('typeArea');
 
     if (mode === 'choice') {
-      promptEl.textContent = '請選出這個西班牙文單字正確的英文意思：';
+      promptEl.textContent = '請選出正確的英文意思：';
       esEl.textContent = currentQ.spanish;
       choiceArea.classList.remove('hidden');
       typeArea.classList.add('hidden');
       renderChoices();
     } else if (mode === 'listen') {
-      promptEl.textContent = '🎧 純聽力模式：點擊上方朗讀按鈕，選出你聽到的意思：';
-      esEl.textContent = '（隱藏文字 — 先用耳朵聽！）';
+      promptEl.textContent = '🎧 先聽發音，選出正確意思：';
+      esEl.textContent = '（隱藏文字）';
       choiceArea.classList.remove('hidden');
       typeArea.classList.add('hidden');
       renderChoices();
       speakText(currentQ.spanish, 0.9);
     } else {
-      promptEl.textContent = `請拼寫出「${currentQ.english}」的西班牙文：`;
+      promptEl.textContent = `請拼寫「${currentQ.english}」的西班牙文：`;
       esEl.textContent = currentQ.english;
       choiceArea.classList.add('hidden');
       typeArea.classList.remove('hidden');
@@ -456,7 +783,7 @@ async function addNewWord() {
       document.getElementById('resultMsg').innerHTML = `<div class="result-msg ok">✅ 拼寫正確！</div>`;
     } else {
       addMistake(currentQ);
-      document.getElementById('resultMsg').innerHTML = `<div class="result-msg bad">❌ 你輸入「${escapeHtml(val)}」，正確拼寫是：<strong>${escapeHtml(currentQ.spanish)}</strong></div>`;
+      document.getElementById('resultMsg').innerHTML = `<div class="result-msg bad">❌ 你輸入「${escapeHtml(val)}」，正確是：<strong>${escapeHtml(currentQ.spanish)}</strong></div>`;
     }
     document.getElementById('qSpanish').textContent = currentQ.spanish;
     showExplanation(currentQ);
@@ -476,8 +803,8 @@ async function addNewWord() {
     const box = document.getElementById('explainBox');
     const remarkHtml = item.remark ? `<div><strong>備註 / 變位：</strong>${escapeHtml(item.remark)}</div>` : '';
     box.innerHTML = `
-      <h4>💡 單字詳解與權威連結</h4>
-      <div><strong>${escapeHtml(item.spanish)}</strong> — ${escapeHtml(item.english)}</div>
+      <h4>💡 單字詳解</h4>
+      <div class="selectable"><strong>${escapeHtml(item.spanish)}</strong> — ${escapeHtml(item.english)}</div>
       ${remarkHtml}
       ${buildExtLinks(item.spanish)}
     `;
@@ -489,27 +816,21 @@ async function addNewWord() {
     return `
       <div class="ext-links">
         <a href="https://www.spanishdict.com/translate/${clean}" target="_blank" rel="noopener">📖 SpanishDict</a>
-        <a href="https://dle.rae.es/${clean}" target="_blank" rel="noopener">🏛️ RAE 辭典</a>
-        <a href="https://forvo.com/word/${clean}/#es" target="_blank" rel="noopener">🗣️ Forvo 真人發音</a>
+        <a href="https://dle.rae.es/${clean}" target="_blank" rel="noopener">🏛️ RAE</a>
+        <a href="https://forvo.com/word/${clean}/#es" target="_blank" rel="noopener">🗣️ Forvo</a>
       </div>
     `;
   }
 
   function addMistake(item) {
-    if (!mistakes.some(m => m.spanish === item.spanish)) {
-      mistakes.unshift(item);
-    }
+    if (!mistakes.some(m => m.spanish === item.spanish)) mistakes.unshift(item);
   }
-
   function removeMistake(spanish) {
     mistakes = mistakes.filter(m => m.spanish !== spanish);
   }
-
   function clearMistakes() {
     if (!confirm('確定要清空所有錯題紀錄嗎？')) return;
-    mistakes = [];
-    updateStats();
-    renderMistakes();
+    mistakes = []; updateStats(); renderMistakes();
   }
 
   function renderMistakes() {
@@ -521,30 +842,44 @@ async function addNewWord() {
     el.innerHTML = mistakes.map(m => `
       <div class="list-item">
         <div class="top">
-          <span class="word-es">${escapeHtml(m.spanish)}</span>
-          <button class="soft" onclick="speakText('${escapeAttr(m.spanish)}', 0.9)">🔊 朗讀</button>
+          <div>
+            <span class="word-es selectable">${escapeHtml(m.spanish)}</span>
+            <div class="word-en">${escapeHtml(m.english)}</div>
+          </div>
+          <div class="icon-actions">
+            <button class="icon-btn" onclick="speakText('${escapeAttr(m.spanish)}', 0.9)">🔊</button>
+            <button class="icon-btn" onclick="openInlineNote('${escapeAttr(m.spanish)}')">📝</button>
+          </div>
         </div>
-        <div class="word-en">${escapeHtml(m.english)}</div>
         ${m.remark ? `<div class="word-remark">${escapeHtml(m.remark)}</div>` : ''}
+        ${buildNoteBlock(m.spanish)}
         ${buildExtLinks(m.spanish)}
       </div>
     `).join('');
   }
 
+  function setDictType(type, btn) {
+    dictTypeFilter = type;
+    document.querySelectorAll('#dictTypeChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderDict();
+  }
+
   function renderDict() {
     const q = (document.getElementById('dictSearch').value || '').trim().toLowerCase();
     const cat = document.getElementById('dictCat').value;
-    const type = document.getElementById('dictType').value;
     const filtered = vocab.filter(item => {
       if (cat !== 'all' && item.category !== cat) return false;
-      if (type !== 'all' && !item.word_type.toLowerCase().includes(type)) return false;
+      if (dictTypeFilter === 'hasnote' && !notes[item.spanish]) return false;
+      else if (dictTypeFilter !== 'all' && dictTypeFilter !== 'hasnote' && !item.word_type.toLowerCase().includes(dictTypeFilter)) return false;
       if (!q) return true;
       return item.spanish.toLowerCase().includes(q) ||
              item.english.toLowerCase().includes(q) ||
-             item.remark.toLowerCase().includes(q);
+             item.remark.toLowerCase().includes(q) ||
+             (notes[item.spanish] || '').toLowerCase().includes(q);
     });
 
-    document.getElementById('dictCount').textContent = `找到 ${filtered.length} 筆資料（最多顯示前 80 筆以保持流暢）`;
+    document.getElementById('dictCount').textContent = `找到 ${filtered.length} 筆（顯示前 80 筆）`;
     const list = document.getElementById('dictList');
     if (filtered.length === 0) {
       list.innerHTML = '<div class="empty">找不到符合的單字</div>';
@@ -554,17 +889,19 @@ async function addNewWord() {
       <div class="list-item">
         <div class="top">
           <div>
-            <span class="word-es">${escapeHtml(item.spanish)}</span>
+            <span class="word-es selectable">${escapeHtml(item.spanish)}</span>
             ${item.gender ? `<span class="badge">${escapeHtml(item.gender)}</span>` : ''}
-            ${item.word_type ? `<span class="badge tense">${escapeHtml(item.word_type)}</span>` : ''}
+            ${item.word_type ? `<span class="badge">${escapeHtml(item.word_type)}</span>` : ''}
           </div>
-          <div style="display:flex;gap:6px;">
-            <button class="soft" onclick="speakText('${escapeAttr(item.spanish)}', 1.0)">🔊</button>
-            <button class="soft" onclick="speakText('${escapeAttr(item.spanish)}', 0.7)">🐢</button>
+          <div class="icon-actions">
+            <button class="icon-btn" onclick="speakText('${escapeAttr(item.spanish)}', 1.0)">🔊</button>
+            <button class="icon-btn" onclick="speakText('${escapeAttr(item.spanish)}', 0.72)">🐢</button>
+            <button class="icon-btn" onclick="openInlineNote('${escapeAttr(item.spanish)}')">📝</button>
           </div>
         </div>
         <div class="word-en">${escapeHtml(item.english)}</div>
         ${item.remark ? `<div class="word-remark">${escapeHtml(item.remark)}</div>` : ''}
+        ${buildNoteBlock(item.spanish)}
         ${buildExtLinks(item.spanish)}
       </div>
     `).join('');
@@ -583,23 +920,21 @@ async function addNewWord() {
     const status = document.getElementById('speakStatus');
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      status.textContent = '此瀏覽器不支援語音辨識（建議使用 Chrome 或 Android Brave）。';
+      status.textContent = '此瀏覽器不支援語音辨識（建議用 Chrome 或 Android Brave）。';
       return;
     }
     const rec = new SpeechRec();
     rec.lang = document.getElementById('accentSelect').value;
     rec.interimResults = false;
-    status.textContent = '🎙️ 請對著麥克風唸出：' + (currentQ?.spanish || '');
+    status.textContent = '🎙️ 請唸出：' + (currentQ?.spanish || '');
     rec.onresult = (e) => {
       const heard = e.results[0][0].transcript;
       const ok = normalize(heard).includes(normalize(currentQ.spanish)) || normalize(currentQ.spanish).includes(normalize(heard));
       status.innerHTML = ok
-        ? `✅ 聽到「<strong>${escapeHtml(heard)}</strong>」— 發音很棒！`
-        : `👂 聽到「<strong>${escapeHtml(heard)}</strong>」，可以再慢速聽一次試試看。`;
+        ? `✅ 聽到「${escapeHtml(heard)}」— 發音很棒！`
+        : `👂 聽到「${escapeHtml(heard)}」，可以再慢速聽一次試試看。`;
     };
-    rec.onerror = (e) => {
-      status.textContent = '語音辨識發生錯誤：' + e.error;
-    };
+    rec.onerror = (e) => { status.textContent = '語音辨識錯誤：' + e.error; };
     rec.start();
   }
 
@@ -611,13 +946,6 @@ async function addNewWord() {
   }
 
   loadVocab();
-</script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
 </script>
 </body>
 </html>
